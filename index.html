@@ -520,9 +520,8 @@
           <label>Jenis Laporan</label>
           <select id="kinKategori">
             <option value="KINERJA">📌 Kinerja Harian / Pelayanan Lapangan</option>
-            <option value="DINAS_LUAR">🚗 Dinas Luar / Rapat Koordinasi (ACC Lurah)</option>
-            <option value="IZIN">📝 Izin Tidak Masuk Kerja (ACC Lurah)</option>
-            <option value="SAKIT">🏥 Sakit / Lampiran Keterangan (ACC Lurah)</option>
+            <option value="DINAS_LUAR">🚗 Dinas Luar (ACC Lurah)</option>
+            <option value="IZIN">📝 Izin / Sakit (ACC Lurah)</option>
           </select>
         </div>
         <div class="form-group">
@@ -1276,7 +1275,7 @@
 
         if (isIzinAcc) {
           const katRaw = dl?.kategori || p?.status_masuk || "";
-          const labelUtama = katRaw.replace("_", " ");
+          const labelUtama = katRaw === "DINAS_LUAR" ? "DINAS LUAR" : "IZIN / SAKIT";
           const jamTampil = p?.jam_masuk
             ? p.jam_masuk.slice(0, 5)
             : (dl?.created_at ? new Date(new Date(dl.created_at).getTime() + 7 * 3600 * 1000).toISOString().slice(11, 16) : "07:30");
@@ -1331,7 +1330,7 @@
             <div class="list-item">
               <img src="${item.foto_url}" class="thumb" onclick="window.open('${item.foto_url}', '_blank')" onerror="this.style.display='none'" />
               <div style="flex:1;">
-                <span class="badge bg-blue">${item.kategori.replace("_", " ")}</span>
+                <span class="badge bg-blue">${item.kategori === 'IZIN' || item.kategori === 'SAKIT' ? 'IZIN / SAKIT' : item.kategori.replace("_", " ")}</span>
                 <span class="badge ${item.status_approval === 'APPROVED' ? 'bg-green' : item.status_approval === 'REJECTED' ? 'bg-red' : 'bg-amber'}">${item.status_approval === 'APPROVED' && item.kategori !== 'KINERJA' ? 'ACC Lurah' : item.status_approval}</span>
                 <span style="font-size:11px;color:var(--muted);margin-left:6px;">${item.waktu || ""}</span>
                 <div style="font-size:13px;font-weight:600;margin-top:4px;">${item.uraian}</div>
@@ -1880,7 +1879,7 @@
             <div style="flex:1;">
               <div style="font-size:12px;font-weight:700;">${f.nama} <span style="font-weight:400;color:var(--muted);">(${f.jabatan})</span></div>
               <div style="font-size:12px;margin:3px 0;">${f.uraian}</div>
-              <span class="badge bg-green">${f.kategori.replace("_", " ")}</span>
+              <span class="badge bg-green">${f.kategori === 'IZIN' || f.kategori === 'SAKIT' ? 'IZIN / SAKIT' : f.kategori.replace("_", " ")}</span>
               <span style="font-size:10px;color:var(--muted);margin-left:5px;">Pukul ${f.waktu}</span>
             </div>
           </div>
@@ -1964,7 +1963,7 @@
       <div class="list-item" style="justify-content:space-between;align-items:center;">
         ${it.bukti_signed_url ? `<img src="${it.bukti_signed_url}" class="thumb" onclick="window.open('${it.bukti_signed_url}', '_blank')" onerror="this.style.display='none'" />` : ""}
         <div style="flex:1;">
-          <span class="badge bg-blue">${it.kategori.replace("_", " ")}</span>
+          <span class="badge bg-blue">${it.kategori === 'IZIN' || it.kategori === 'SAKIT' ? 'IZIN / SAKIT' : it.kategori.replace("_", " ")}</span>
           <span class="badge ${it.status_approval === 'APPROVED' ? 'bg-green' : it.status_approval === 'REJECTED' ? 'bg-red' : 'bg-amber'}">${it.status_approval === 'APPROVED' ? 'ACC Lurah' : it.status_approval}</span>
           <div style="font-size:12px;font-weight:700;margin-top:3px;">${it.master_pamong?.nama} (${formatTanggalIndo(it.tanggal)})</div>
           <div style="font-size:11px;color:var(--muted);">${it.uraian}</div>
@@ -2055,7 +2054,7 @@
                 <img src="${lap.foto_url}" class="thumb" onclick="window.open('${lap.foto_url}', '_blank')" onerror="this.style.display='none'" />
                 <div style="flex:1;">
                   <div style="font-size:12px;font-weight:700;">${lap.nama_pamong}</div>
-                  <div style="font-size:11px;color:var(--muted);">${formatTanggalIndo(lap.tanggal)} ${lap.waktu} • <span class="badge bg-blue">${lap.kategori}</span></div>
+                  <div style="font-size:11px;color:var(--muted);">${formatTanggalIndo(lap.tanggal)} ${lap.waktu} • <span class="badge bg-blue">${lap.kategori === 'IZIN' || lap.kategori === 'SAKIT' ? 'IZIN / SAKIT' : lap.kategori}</span></div>
                   <div style="font-size:12px;margin-top:3px;">${lap.uraian}</div>
                 </div>
                 <button class="btn-danger-sm" onclick="hapusLaporanAdmin('${lap.id_laporan}')">Hapus</button>
@@ -2093,7 +2092,7 @@
     (d.kinerja || []).forEach(k => {
       const kat = String(k.kategori || "").toUpperCase();
       if (["DINAS_LUAR", "IZIN", "SAKIT"].includes(kat) && k.status_approval === "APPROVED") {
-        const labelKat = kat.replace("_", " ");
+        const labelKat = kat === "DINAS_LUAR" ? "DINAS LUAR" : "IZIN / SAKIT";
         const isFullDay = (kat === "IZIN" || kat === "SAKIT");
         if (!mapTanggal.has(k.tanggal)) {
           mapTanggal.set(k.tanggal, {
@@ -2139,7 +2138,7 @@
       <tr>
         <td style="text-align:center;">${idx + 1}</td>
         <td style="text-align:center;">${formatTanggalIndo(item.tanggal)} ${item.waktu || ""}</td>
-        <td style="text-align:center;">${item.kategori.replace("_", " ")}</td>
+        <td style="text-align:center;">${item.kategori === 'IZIN' || item.kategori === 'SAKIT' ? 'IZIN / SAKIT' : item.kategori.replace("_", " ")}</td>
         <td>${item.uraian}</td>
         <td style="text-align:center;">${item.status_approval || "APPROVED"}</td>
       </tr>
@@ -2148,7 +2147,7 @@
     const fotoCards = (d.kinerja || []).filter(k => k.foto_url && k.status_approval === "APPROVED").map((k, idx) => `
       <div class="photo-card">
         <img src="${k.foto_url}" />
-        <p><b>${idx + 1}. [${k.kategori.replace("_", " ")}] ${formatTanggalIndo(k.tanggal)}</b><br/>${k.uraian}</p>
+        <p><b>${idx + 1}. [${k.kategori === 'IZIN' || k.kategori === 'SAKIT' ? 'IZIN / SAKIT' : k.kategori.replace("_", " ")}] ${formatTanggalIndo(k.tanggal)}</b><br/>${k.uraian}</p>
       </div>
     `).join("");
 
