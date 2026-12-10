@@ -86,16 +86,16 @@
     .dot.ok { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
     .dot.err { background: #f87171; }
 
-    /* BANNER TELEGRAM DI HEADER */
-    .tg-banner {
+    /* BANNER WHATSAPP DI HEADER */
+    .wa-banner {
       margin-top: 11px; padding: 9px 12px; border-radius: 13px;
-      background: rgba(2, 132, 199, 0.32); border: 1px solid rgba(125, 211, 252, 0.45);
+      background: rgba(22, 163, 74, 0.34); border: 1px solid rgba(134, 239, 172, 0.5);
       display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px;
       position: relative; z-index: 1;
     }
-    .tg-banner a {
-      background: #0ea5e9; color: #fff; text-decoration: none; padding: 6px 11px;
-      border-radius: 9px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    .wa-banner button {
+      background: #16a34a; color: #fff; border: none; padding: 6px 11px;
+      border-radius: 9px; font-weight: 700; font-size: 11px; white-space: nowrap; flex-shrink: 0; cursor: pointer;
     }
 
     /* CONTAINER & CARDS */
@@ -444,9 +444,9 @@
         <span id="gpsText">Menghitung jarak...</span>
       </span>
     </div>
-    <div id="tgWarningBanner" class="tg-banner hidden">
-      <span>📲 Bot notifikasi belum aktif. Kirim <b id="tgCmdHint">/start PM01</b> agar terima notif disposisi & ACC.</span>
-      <a href="https://t.me/SiapPamongGulurejo_bot" target="_blank">Buka Bot</a>
+    <div id="waWarningBanner" class="wa-banner hidden">
+      <span>📲 Nomor WhatsApp notifikasi belum diisi. Daftarkan sekarang agar terima notif disposisi, undangan & ACC.</span>
+      <button type="button" onclick="aturNoWaSendiri()">Isi No. WA</button>
     </div>
   </header>
 
@@ -611,7 +611,7 @@
               <label>Scan Dokumen Surat (PDF / JPG)</label>
               <input type="file" id="smFile" accept=".pdf,image/*" onchange="bacaFileMentah(this, 'surat')" />
             </div>
-            <button class="btn btn-success" onclick="simpanSuratMasuk()">Simpan & Kirim Notif Lurah</button>
+            <button class="btn btn-success" onclick="simpanSuratMasuk()">Simpan & Kirim Notif WA Lurah</button>
           </div>
 
           <!-- KOTAK DISPOSISI LURAH -->
@@ -639,7 +639,7 @@
               <label>Catatan Lurah</label>
               <textarea id="dispCatatanLurah" rows="2" placeholder="Arahan khusus untuk pamong..."></textarea>
             </div>
-            <button class="btn btn-warning" onclick="kirimDisposisiLurah()">📲 Teruskan Disposisi & Kirim Notifikasi</button>
+            <button class="btn btn-warning" onclick="kirimDisposisiLurah()">📲 Teruskan Disposisi & Kirim Notif WA</button>
           </div>
 
           <div id="listSuratMasuk">
@@ -694,7 +694,7 @@
               <label>Lampiran Undangan (Opsional PDF/JPG)</label>
               <input type="file" id="undFile" accept=".pdf,image/*" onchange="bacaFileMentah(this, 'undangan')" />
             </div>
-            <button class="btn btn-success" onclick="simpanUndangan()">📲 Sebarkan Undangan ke Peserta</button>
+            <button class="btn btn-success" onclick="simpanUndangan()">📲 Sebarkan Undangan via WA</button>
           </div>
 
           <div id="listUndangan">
@@ -800,8 +800,8 @@
       </div>
 
       <div id="cardResetPerangkat" class="card hidden">
-        <div class="card-title"><span>Reset Presensi Hari Ini & Ikatan Perangkat</span></div>
-        <div id="adminListPerangkat" style="max-height:360px;overflow-y:auto;"></div>
+        <div class="card-title"><span>Nomor WhatsApp, Reset Presensi & Perangkat</span></div>
+        <div id="adminListPerangkat" style="max-height:380px;overflow-y:auto;"></div>
       </div>
 
       <div id="cardPengaturanAdmin" class="card hidden">
@@ -1174,6 +1174,31 @@
     location.reload();
   }
 
+  async function aturNoWaSendiri() {
+    const input = prompt(
+      "Masukkan Nomor WhatsApp aktif Anda (contoh: 081234567890):",
+      currentUser.no_wa || ""
+    );
+    if (input === null) return;
+    const clean = input.replace(/[^0-9]/g, "");
+    if (clean.length < 9) return alert("Nomor WhatsApp tidak valid!");
+
+    showLoader("Menyimpan nomor WhatsApp...");
+    const res = await postApi({
+      action: "update_no_wa",
+      target_id: currentUser.id_pamong,
+      no_wa: clean
+    });
+    hideLoader();
+    showToast(res.message, res.status !== "success");
+    if (res.status === "success") {
+      currentUser.no_wa = res.no_wa;
+      currentUser.wa_connected = Boolean(res.no_wa);
+      localStorage.setItem("epamong_v4_session", JSON.stringify({ user: currentUser, session_token: sessionToken }));
+      document.getElementById("waWarningBanner").classList.add("hidden");
+    }
+  }
+
   function updateBadgePendingLurah(jumlah) {
     const badge = document.getElementById("badgeAdminPending");
     if (!badge) return;
@@ -1191,12 +1216,13 @@
     document.getElementById("hdrJabatanUser").innerText = `${currentUser.jabatan} • ${currentUser.wilayah}`;
     renderHeaderAvatar(currentUser.foto_url);
 
-    if (!currentUser.telegram_connected) {
-      document.getElementById("tgWarningBanner").classList.remove("hidden");
-      document.getElementById("tgCmdHint").innerText = `/start ${currentUser.id_pamong}`;
+    const r = currentUser.role;
+    if (!currentUser.wa_connected && r !== "ADMIN_ONLY") {
+      document.getElementById("waWarningBanner").classList.remove("hidden");
+    } else {
+      document.getElementById("waWarningBanner").classList.add("hidden");
     }
 
-    const r = currentUser.role;
     if (r === "ADMIN" || r === "ADMIN_ONLY" || r === "LURAH" || r === "PALAPA") {
       document.getElementById("nav-tabAdmin").classList.remove("hidden");
       if (r === "LURAH") document.getElementById("navAdminLabel").innerText = "Lurah";
@@ -1228,10 +1254,15 @@
         const me = pamongListCache.find(x => x.id_pamong === currentUser.id_pamong);
         if (me) {
           currentUser.foto_url = me.foto_url || currentUser.foto_url;
-          currentUser.telegram_connected = Boolean(me.telegram_chat_id);
+          currentUser.no_wa = me.no_wa || "";
+          currentUser.wa_connected = Boolean(me.no_wa);
           localStorage.setItem("epamong_v4_session", JSON.stringify({ user: currentUser, session_token: sessionToken }));
           renderHeaderAvatar(currentUser.foto_url);
-          if (currentUser.telegram_connected) document.getElementById("tgWarningBanner").classList.add("hidden");
+          if (currentUser.wa_connected || r === "ADMIN_ONLY") {
+            document.getElementById("waWarningBanner").classList.add("hidden");
+          } else {
+            document.getElementById("waWarningBanner").classList.remove("hidden");
+          }
         }
 
         document.getElementById("cfgJamMasuk").value = sysConfig.JAM_MASUK_MAKS || "07:30";
@@ -1667,11 +1698,11 @@
     if (!payload.nomor_agenda || !payload.pengirim || !payload.perihal || !payload.file_base64) {
       return alert("Lengkapi data surat & unggah file scan dokumen!");
     }
-    showLoader("Menyimpan surat & mengirim notif ke Lurah...");
+    showLoader("Menyimpan surat & mengirim notif WA ke Lurah...");
     const res = await postApi(payload);
     hideLoader();
     if (res.status === "success") {
-      showToast("Surat masuk berhasil disimpan & notif terkirim ke Lurah!");
+      showToast("Surat masuk berhasil disimpan & notif WA terkirim ke Lurah!");
       toggleBox("formInputSurat");
       muatSuratMasuk();
     } else {
@@ -1736,7 +1767,7 @@
     const penerima_ids = Array.from(document.querySelectorAll("input[name='chkPenerimaDisp']:checked")).map(x => x.value);
     if (!penerima_ids.length) return alert("Pilih minimal 1 pamong penerima disposisi!");
 
-    showLoader("Meneruskan disposisi & mengirim notifikasi...");
+    showLoader("Meneruskan disposisi & mengirim notifikasi WA...");
     const res = await postApi({ action: "simpan_disposisi_lurah", id_surat, catatan_lurah, instruksi_disposisi, penerima_ids });
     hideLoader();
     showToast(res.message, res.status !== "success");
@@ -1777,11 +1808,11 @@
     };
     if (!payload.judul_acara || !peserta_ids.length) return alert("Isi judul acara & pilih peserta undangan!");
 
-    showLoader("Menyebarkan undangan ke peserta...");
+    showLoader("Menyebarkan undangan via WhatsApp...");
     const res = await postApi(payload);
     hideLoader();
     if (res.status === "success") {
-      showToast("Undangan berhasil disebarkan ke peserta!");
+      showToast("Undangan berhasil disebarkan via WA ke peserta!");
       toggleBox("formInputUndangan");
       muatUndangan();
     } else {
@@ -2276,19 +2307,36 @@
     if (res.status !== "success") return;
     document.getElementById("adminListPerangkat").innerHTML = (res.pamongs || []).map(p => {
       const devs = Array.isArray(p.bound_devices) ? p.bound_devices : [];
+      const waLabel = p.no_wa ? `✅ ${p.no_wa}` : "❌ Belum diisi";
       return `
-        <div class="list-item" style="justify-content:space-between;align-items:center;gap:6px;">
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:12px;font-weight:700;">${p.id_pamong} - ${p.nama}</div>
-            <div style="font-size:11px;color:var(--muted);">Bot: ${p.telegram_chat_id ? "✅ Aktif" : "❌ Belum"} • HP/PC: ${devs.length ? devs.map(d => d.type).join(", ") : "Kosong"}</div>
+        <div class="list-item" style="flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
+            <div style="min-width:0;">
+              <div style="font-size:12px;font-weight:700;">${p.id_pamong} - ${p.nama}</div>
+              <div style="font-size:11px;color:var(--muted);">WA: ${waLabel} • Perangkat: ${devs.length ? devs.map(d => d.type).join(", ") : "Kosong"}</div>
+            </div>
           </div>
-          <div style="display:flex;gap:4px;flex-shrink:0;">
-            <button class="btn btn-outline btn-sm" style="padding:5px 8px;font-size:10.5px;" onclick="resetPresensiHariIniAdmin('${p.id_pamong}', '${p.nama}')">Reset Presensi</button>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-success btn-sm" style="padding:5px 9px;font-size:10.5px;" onclick="editNoWaAdmin('${p.id_pamong}', '${p.nama}', '${p.no_wa || ""}')">📱 Set WA</button>
+            <button class="btn btn-outline btn-sm" style="padding:5px 9px;font-size:10.5px;" onclick="resetPresensiHariIniAdmin('${p.id_pamong}', '${p.nama}')">Reset Presensi</button>
             <button class="btn-danger-sm" onclick="resetPerangkatAdmin('${p.id_pamong}')">Reset HP</button>
           </div>
         </div>
       `;
     }).join("");
+  }
+
+  async function editNoWaAdmin(target_id, nama, currentWa) {
+    const input = prompt(`Masukkan Nomor WhatsApp untuk ${nama} (contoh: 081234567890):`, currentWa || "");
+    if (input === null) return;
+    showLoader("Menyimpan nomor WhatsApp...");
+    const res = await postApi({ action: "update_no_wa", target_id, no_wa: input.trim() });
+    hideLoader();
+    showToast(res.message, res.status !== "success");
+    if (res.status === "success") {
+      muatPerangkatAdmin();
+      if (target_id === currentUser.id_pamong) tampilkanDashboard();
+    }
   }
 
   async function resetPresensiHariIniAdmin(target_id, nama) {
