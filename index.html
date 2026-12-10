@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>E-Pamong Kalurahan Gulurejo</title>
+  <title>E-Pamong • Kalurahan Gulurejo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #0f5132;
-      --primary-light: #198754;
-      --primary-soft: #e8f5ee;
+      --primary: #064e3b;
+      --primary-mid: #0f766e;
+      --primary-light: #10b981;
+      --primary-soft: #ecfdf5;
       --accent: #d97706;
-      --bg: #f1f5f9;
+      --accent-soft: #fffbeb;
+      --bg: #f4f7f6;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
@@ -22,40 +24,63 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
-
-    /* HEADER RESMI */
-    .app-header {
-      background: linear-gradient(135deg, #0b3d26 0%, #146c43 100%);
-      color: #fff;
-      padding: 16px 18px 20px;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
-      box-shadow: 0 4px 16px rgba(15, 81, 50, 0.2);
-      position: sticky; top: 0; z-index: 40;
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.45;
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 11px; }
+
+    /* HEADER EKSEKUTIF */
+    .app-header {
+      background: linear-gradient(135deg, #042f2e 0%, #065f46 55%, #0f766e 100%);
+      color: #fff;
+      padding: 18px 18px 26px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 10px 28px rgba(6, 78, 59, 0.22);
+      position: sticky; top: 0; z-index: 40;
+      overflow: hidden;
+    }
+    .app-header::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .brand-badge {
-      width: 44px; height: 44px; border-radius: 13px;
-      background: rgba(255,255,255,0.16); border: 1.5px solid rgba(255,255,255,0.35);
+      width: 48px; height: 48px; border-radius: 15px;
+      background: rgba(255,255,255,0.16); border: 2px solid rgba(255,255,255,0.45);
       display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;
-      overflow: hidden; flex-shrink: 0;
+      overflow: hidden; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
     .brand-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-title h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.3px; }
-    .brand-title p { font-size: 11px; opacity: 0.85; }
+    .brand-title { min-width: 0; }
+    .brand-title h1 { font-size: 15.5px; font-weight: 800; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-title p { font-size: 11.5px; color: #a7f3d0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .btn-logout {
-      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
-      color: #fff; padding: 6px 11px; border-radius: 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; padding: 7px 12px; border-radius: 11px; font-size: 11px; font-weight: 700; cursor: pointer;
+      backdrop-filter: blur(4px); flex-shrink: 0; transition: 0.15s;
     }
+    .btn-logout:active { transform: scale(0.95); }
+
     .header-meta {
-      margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.15);
+      margin-top: 14px; padding-top: 11px; border-top: 1px solid rgba(255,255,255,0.15);
       display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+      position: relative; z-index: 1;
+    }
+    .clock-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.12); padding: 5px 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.3px;
     }
     .gps-pill {
       display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 999px; font-size: 11px; cursor: pointer;
+      background: rgba(0,0,0,0.28); padding: 5px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid rgba(255,255,255,0.12);
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #facc15; }
     .dot.ok { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
@@ -63,158 +88,183 @@
 
     /* BANNER TELEGRAM DI HEADER */
     .tg-banner {
-      margin-top: 10px; padding: 9px 12px; border-radius: 12px;
-      background: rgba(14, 165, 233, 0.22); border: 1px solid rgba(125, 211, 252, 0.45);
+      margin-top: 11px; padding: 9px 12px; border-radius: 13px;
+      background: rgba(2, 132, 199, 0.32); border: 1px solid rgba(125, 211, 252, 0.45);
       display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px;
+      position: relative; z-index: 1;
     }
     .tg-banner a {
-      background: #0284c7; color: #fff; text-decoration: none; padding: 5px 10px;
-      border-radius: 8px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+      background: #0ea5e9; color: #fff; text-decoration: none; padding: 6px 11px;
+      border-radius: 9px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
     }
 
     /* CONTAINER & CARDS */
-    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
+    .container { max-width: 540px; margin: -12px auto 0; padding: 0 14px 14px; position: relative; z-index: 41; }
     .card {
-      background: var(--card); border-radius: 18px; padding: 16px;
-      border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      background: var(--card); border-radius: 20px; padding: 18px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.045);
       margin-bottom: 14px;
     }
-    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-title {
+      font-size: 14.5px; font-weight: 800; color: #0f172a; margin-bottom: 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
 
-    /* LOGIN SCREEN ESTETIK */
-    .login-wrap { max-width: 420px; margin: 22px auto; padding: 16px; }
+    /* LOGIN SCREEN PORTAL RESMI */
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 18px;
+      background: linear-gradient(160deg, #042f2e 0%, #065f46 50%, #ecfdf5 50.5%, #f4f7f6 100%);
+    }
     .login-card {
-      background: #fff; border-radius: 26px; overflow: hidden;
-      box-shadow: 0 14px 34px rgba(15, 81, 50, 0.1); border: 1px solid var(--border);
+      background: #fff; width: 100%; max-width: 410px; border-radius: 28px; overflow: hidden;
+      box-shadow: 0 20px 45px rgba(4, 47, 46, 0.18); border: 1px solid rgba(255,255,255,0.8);
     }
     .login-banner {
-      background: linear-gradient(135deg, #0b3d26 0%, #198754 100%);
-      height: 92px; position: relative; display: flex; justify-content: center;
+      background: linear-gradient(135deg, #042f2e 0%, #0f766e 100%);
+      height: 108px; position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 16px;
     }
     .login-banner::after {
       content: ""; position: absolute; inset: 0;
-      background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px);
+      background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px);
       background-size: 14px 14px;
     }
+    .login-gov-tag {
+      position: relative; z-index: 2; font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      color: #a7f3d0; text-transform: uppercase; background: rgba(0,0,0,0.22);
+      padding: 4px 12px; border-radius: 999px;
+    }
     .login-avatar-ring {
-      width: 86px; height: 86px; border-radius: 50%;
+      width: 92px; height: 92px; border-radius: 50%;
       background: #fff; padding: 4px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
-      position: absolute; bottom: -43px; z-index: 2;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+      position: absolute; bottom: -46px; z-index: 2;
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .login-avatar-ring.pop { transform: scale(1.06); }
     .login-logo {
       width: 100%; height: 100%; border-radius: 50%;
-      background: linear-gradient(135deg, #e8f5ee 0%, #d1fae5 100%);
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
       color: var(--primary);
       display: flex; align-items: center; justify-content: center;
-      font-size: 26px; font-weight: 800; overflow: hidden;
+      font-size: 28px; font-weight: 800; overflow: hidden;
     }
-    .login-logo img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-      animation: fadeInScale 0.28s ease-out;
-    }
-    @keyframes fadeInScale {
-      from { opacity: 0; transform: scale(0.88); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .login-body { padding: 52px 22px 24px; }
+    .login-logo img { width: 100%; height: 100%; object-fit: cover; display: block; animation: fadeInScale 0.28s ease-out; }
+    @keyframes fadeInScale { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+    .login-body { padding: 56px 24px 26px; }
     .login-preview-pill {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--primary-soft); color: var(--primary);
-      border: 1px solid #bbf7d0;
-      padding: 5px 12px; border-radius: 999px;
-      font-size: 11px; font-weight: 700;
-      margin: 8px auto 0;
+      border: 1px solid #a7f3d0; padding: 5px 13px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; margin: 9px auto 0;
       animation: fadeInScale 0.25s ease-out;
     }
 
     /* FORMS */
-    .form-group { margin-bottom: 13px; }
-    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
     select, input, textarea {
-      width: 100%; padding: 12px 13px; border-radius: 12px; border: 1.5px solid var(--border);
-      font-size: 14px; background: #fff; color: var(--text); outline: none; transition: 0.2s;
+      width: 100%; padding: 12.5px 14px; border-radius: 13px; border: 1.5px solid var(--border);
+      font-size: 14px; background: #f8fafc; color: var(--text); outline: none; transition: 0.2s;
     }
-    select:focus, input:focus, textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(25,135,84,0.12); }
+    select:focus, input:focus, textarea:focus {
+      background: #fff; border-color: var(--primary-mid); box-shadow: 0 0 0 3.5px rgba(15, 118, 110, 0.14);
+    }
+    .pin-wrap { position: relative; }
+    .pin-eye {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; padding: 4px 6px;
+    }
 
     /* BUTTONS */
     .btn {
-      width: 100%; padding: 13px 16px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700;
+      width: 100%; padding: 13.5px 16px; border-radius: 14px; border: none; font-size: 13.5px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.15s;
       text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-success { background: #16a34a; color: #fff; }
-    .btn-warning { background: #d97706; color: #fff; }
-    .btn-blue { background: #1d4ed8; color: #fff; }
-    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
-    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; width: auto; }
-    .btn-danger-sm { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .btn-primary { background: linear-gradient(135deg, #065f46 0%, #0f766e 100%); color: #fff; box-shadow: 0 6px 16px rgba(6, 95, 70, 0.22); }
+    .btn-success { background: linear-gradient(135deg, #15803d 0%, #16a34a 100%); color: #fff; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22); }
+    .btn-warning { background: linear-gradient(135deg, #b45309 0%, #d97706 100%); color: #fff; box-shadow: 0 6px 16px rgba(217, 119, 6, 0.22); }
+    .btn-blue { background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary-mid); }
+    .btn-sm { padding: 7px 12px; font-size: 11.5px; border-radius: 10px; width: auto; box-shadow: none; }
+    .btn-danger-sm { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 10px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
 
     /* KOTAK PERINGATAN */
     .alert-radius-box {
-      background: #3b1818; border: 1px solid #7f1d1d; color: #fca5a5;
-      padding: 13px 15px; border-radius: 14px; font-size: 13px; font-weight: 600;
-      line-height: 1.45; margin-bottom: 12px;
+      background: #450a0a; border: 1px solid #991b1b; color: #fecaca;
+      padding: 13px 15px; border-radius: 14px; font-size: 12.5px; font-weight: 600; margin-bottom: 12px;
     }
     .alert-dl-box {
       background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
-      padding: 11px 13px; border-radius: 13px; font-size: 12px; font-weight: 600;
-      line-height: 1.45; margin-bottom: 12px;
+      padding: 11px 13px; border-radius: 13px; font-size: 12px; font-weight: 600; margin-bottom: 12px;
     }
 
-    /* STATUS GRID */
+    /* STATUS GRID & PROGRESS CAPAIAN */
     .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .stat-val { font-size: 17px; font-weight: 800; margin-top: 4px; color: var(--text); }
-    .stat-sub { font-size: 11px; margin-top: 3px; font-weight: 600; }
+    .stat-box {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--border); border-radius: 15px; padding: 13px;
+    }
+    .stat-label { font-size: 10.5px; color: var(--muted); font-weight: 700; letter-spacing: 0.3px; }
+    .stat-val { font-size: 18px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .stat-sub { font-size: 11px; margin-top: 3px; font-weight: 700; }
+
+    .mini-progress-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+      border: 1px solid #a7f3d0; border-radius: 15px; padding: 12px 14px; margin-bottom: 14px;
+    }
+    .progress-track { width: 100%; height: 8px; background: #d1fae5; border-radius: 999px; overflow: hidden; margin-top: 7px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #059669, #0d9488); border-radius: 999px; transition: width 0.5s ease; }
 
     /* LIVE CAMERA BINGKAI KOTAK 1:1 */
     .live-cam-frame {
       width: 100%; max-width: 300px; aspect-ratio: 1 / 1; margin: 0 auto;
-      border-radius: 18px; overflow: hidden; background: #0f172a;
-      border: 3px solid var(--primary); box-shadow: 0 6px 18px rgba(15, 81, 50, 0.18);
+      border-radius: 22px; overflow: hidden; background: #0f172a;
+      border: 3.5px solid var(--primary-mid); box-shadow: 0 10px 24px rgba(6, 78, 59, 0.22);
       position: relative; display: flex; align-items: center; justify-content: center;
     }
     .live-cam-frame video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+    .face-guide-ring {
+      position: absolute; width: 66%; height: 76%; border: 2px dashed rgba(255,255,255,0.65);
+      border-radius: 50%; pointer-events: none;
+    }
     .live-cam-status {
       position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.72); color: #fff; font-size: 11px; font-weight: 600;
+      background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 11px; font-weight: 600;
       padding: 4px 12px; border-radius: 999px; white-space: nowrap; pointer-events: none;
     }
 
     /* CAMERA / PHOTO UPLOAD */
     .cam-box {
-      border: 2px dashed #cbd5e1; border-radius: 14px; padding: 14px; text-align: center;
+      border: 2px dashed #cbd5e1; border-radius: 16px; padding: 15px; text-align: center;
       background: #f8fafc; position: relative; overflow: hidden;
     }
-    .cam-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .cam-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
     .cam-choice-btn {
-      background: #fff; border: 1.5px solid var(--primary); color: var(--primary);
-      padding: 10px 8px; border-radius: 11px; font-size: 12px; font-weight: 700;
+      background: #fff; border: 1.5px solid var(--primary-mid); color: var(--primary);
+      padding: 10px 8px; border-radius: 12px; font-size: 12px; font-weight: 700;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
     }
     .cam-choice-btn:active { background: var(--primary-soft); }
-    .cam-preview { width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; display: none; margin-top: 8px; }
+    .cam-preview { width: 100%; max-height: 240px; object-fit: cover; border-radius: 13px; display: none; margin-top: 8px; }
 
     /* LIST ITEMS */
     .list-item {
-      display: flex; gap: 12px; align-items: flex-start; padding: 11px 0;
+      display: flex; gap: 12px; align-items: flex-start; padding: 12px 0;
       border-bottom: 1px solid var(--border);
     }
     .list-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .thumb { width: 54px; height: 54px; border-radius: 11px; object-fit: cover; background: #e2e8f0; flex-shrink: 0; }
+    .thumb { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: #e2e8f0; flex-shrink: 0; border: 1px solid var(--border); }
     .mini-avatar {
-      width: 36px; height: 36px; border-radius: 10px; background: var(--primary-soft); color: var(--primary);
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;
-      overflow: hidden; flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 12px; background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12.5px;
+      overflow: hidden; flex-shrink: 0; border: 1px solid #a7f3d0;
     }
     .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; }
     .bg-green { background: #dcfce7; color: #166534; }
     .bg-amber { background: #fef3c7; color: #92400e; }
     .bg-blue { background: #dbeafe; color: #1e40af; }
@@ -222,12 +272,12 @@
     .bg-gray { background: #f1f5f9; color: #475569; }
 
     /* SUB-TABS SURAT & UNDANGAN */
-    .sub-pill-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .sub-pill-bar { display: flex; gap: 8px; margin-bottom: 12px; background: #e2e8f0; padding: 4px; border-radius: 14px; }
     .sub-pill {
-      flex: 1; padding: 10px; border-radius: 12px; border: 1.5px solid var(--border);
-      background: #fff; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; text-align: center;
+      flex: 1; padding: 9px; border-radius: 11px; border: none;
+      background: transparent; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; text-align: center; transition: 0.2s;
     }
-    .sub-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .sub-pill.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
     .chk-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 165px; overflow-y: auto;
       background: #f8fafc; padding: 10px; border-radius: 12px; border: 1px solid var(--border); font-size: 11px;
@@ -235,37 +285,43 @@
     .chk-item { display: flex; align-items: center; gap: 6px; cursor: pointer; }
     .chk-item input { width: auto; padding: 0; margin: 0; }
 
-    /* BOTTOM NAVIGATION */
+    /* FLOATING BOTTOM NAVIGATION */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-      padding: 8px 2px 10px; z-index: 50; box-shadow: 0 -4px 12px rgba(0,0,0,0.04);
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 20px); max-width: 520px;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 232, 240, 0.95); border-radius: 20px;
+      display: flex; justify-content: space-around;
+      padding: 8px 4px; z-index: 50; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
     }
     .nav-btn {
       background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 600;
       display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
+      padding: 4px 0; border-radius: 12px; transition: 0.15s;
     }
     .nav-btn svg { width: 20px; height: 20px; }
-    .nav-btn.active { color: var(--primary); font-weight: 800; }
+    .nav-btn.active { color: var(--primary); font-weight: 800; background: var(--primary-soft); }
 
-    .tab-pane { display: none; }
+    .tab-pane { display: none; animation: fadeTab 0.2s ease; }
     .tab-pane.active { display: block; }
+    @keyframes fadeTab { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     .hidden { display: none !important; }
 
     /* MODAL & TOAST */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 60;
-      display: flex; align-items: flex-end; justify-content: center;
+      display: flex; align-items: flex-end; justify-content: center; backdrop-filter: blur(2px);
     }
     .modal-sheet {
-      background: #fff; width: 100%; max-width: 540px; border-top-left-radius: 24px; border-top-right-radius: 24px;
-      padding: 20px; max-height: 92vh; overflow-y: auto; animation: slideUp 0.2s ease-out;
+      background: #fff; width: 100%; max-width: 540px; border-top-left-radius: 26px; border-top-right-radius: 26px;
+      padding: 22px 20px 26px; max-height: 92vh; overflow-y: auto; animation: slideUp 0.22s ease-out;
     }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
     .loader-overlay {
-      position: fixed; inset: 0; background: rgba(255,255,255,0.85); z-index: 90;
+      position: fixed; inset: 0; background: rgba(255,255,255,0.86); z-index: 90;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      backdrop-filter: blur(2px);
     }
     .spinner {
       width: 38px; height: 38px; border: 4px solid #cbd5e1; border-top-color: var(--primary);
@@ -277,8 +333,8 @@
     .toast-box {
       position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-20px);
       width: calc(100% - 32px); max-width: 440px; z-index: 100;
-      background: #ffffff; color: #0f172a; padding: 12px 15px; border-radius: 14px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18); border-left: 5px solid #16a34a;
+      background: #ffffff; color: #0f172a; padding: 12px 15px; border-radius: 15px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2); border-left: 5px solid #16a34a;
       font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 10px;
       opacity: 0; pointer-events: none; transition: all 0.25s ease;
     }
@@ -315,7 +371,7 @@
 <!-- LOADING OVERLAY -->
 <div id="loader" class="loader-overlay hidden">
   <div class="spinner"></div>
-  <div id="loaderText" style="font-size:13px;font-weight:700;color:#0f5132;">Memuat sistem...</div>
+  <div id="loaderText" style="font-size:13px;font-weight:700;color:#064e3b;">Memuat sistem...</div>
 </div>
 
 <!-- TOAST NOTIFICATION SIMPLE -->
@@ -324,37 +380,41 @@
   <span id="toastText" style="flex:1;line-height:1.35;">Berhasil!</span>
 </div>
 
-<!-- 1. LAYAR LOGIN SEKALI JALAN -->
+<!-- 1. LAYAR LOGIN PORTAL RESMI -->
 <div id="loginScreen" class="login-wrap hidden">
   <div class="login-card">
     <div class="login-banner">
+      <span class="login-gov-tag">Pemerintah Kalurahan Gulurejo</span>
       <div id="loginAvatarRing" class="login-avatar-ring">
         <div id="loginAvatarBox" class="login-logo">EG</div>
       </div>
     </div>
 
     <div class="login-body">
-      <div style="text-align:center;margin-bottom:18px;">
-        <h2 style="font-size:18px;font-weight:800;letter-spacing:0.2px;">E-PAMONG GULUREJO</h2>
+      <div style="text-align:center;margin-bottom:20px;">
+        <h2 style="font-size:19px;font-weight:800;letter-spacing:0.2px;color:#042f2e;">E-PAMONG GULUREJO</h2>
         <p style="font-size:12px;color:var(--muted);margin-top:2px;">
-          Sistem Presensi, Kinerja & Persuratan Kalurahan Gulurejo
+          Sistem Presensi, Kinerja & Persuratan Digital
         </p>
         <div id="loginPreviewBadge" class="login-preview-pill hidden"></div>
       </div>
 
       <div class="form-group">
-        <label>Pilih Nama Pamong / Akun</label>
+        <label>Nama Pamong / Pejabat</label>
         <select id="loginSelectPamong" onchange="previewPamongLogin()">
           <option value="">-- Memuat daftar pamong... --</option>
         </select>
       </div>
       <div class="form-group">
         <label>PIN Keamanan</label>
-        <input type="password" id="loginPin" inputmode="numeric" maxlength="8" placeholder="Masukkan PIN Anda" onkeydown="if(event.key==='Enter') prosesLogin()" />
+        <div class="pin-wrap">
+          <input type="password" id="loginPin" inputmode="numeric" maxlength="8" placeholder="Masukkan PIN Anda" onkeydown="if(event.key==='Enter') prosesLogin()" />
+          <button type="button" class="pin-eye" onclick="toggleLihatPin()">Lihat</button>
+        </div>
       </div>
       <button class="btn btn-primary" onclick="prosesLogin()">Masuk ke Aplikasi</button>
-      <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px;">
-        Perangkat akan terikat otomatis setelah masuk (maks 1 HP & 1 PC).
+      <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:15px;">
+        🔒 Proteksi perangkat aktif • Kapanewon Lendah, Kulon Progo
       </p>
     </div>
   </div>
@@ -374,7 +434,7 @@
       <button class="btn-logout" onclick="logoutAkun()">Ganti Akun</button>
     </div>
     <div class="header-meta">
-      <span id="liveClock" style="font-weight:700;">--:--:-- WIB</span>
+      <span class="clock-pill">🕒 <span id="liveClock">--:--:-- WIB</span></span>
       <span class="gps-pill" onclick="ambilLokasiGPS()">
         <span id="gpsDot" class="dot"></span>
         <span id="gpsText">Menghitung jarak...</span>
@@ -396,6 +456,21 @@
         </div>
 
         <div id="dlLockAlert" class="alert-dl-box hidden"></div>
+
+        <!-- RINGKASAN PROGRES BULAN INI -->
+        <div id="berandaProgressCard" class="mini-progress-card hidden" onclick="pindahTab('tabRekap');muatRekapBulanan();" style="cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#065f46;">
+            <span>📊 Capaian Kinerja & Presensi Bulan Ini</span>
+            <span id="berandaPersenText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="berandaProgressFill" class="progress-fill" style="width:0%;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#0f766e;margin-top:5px;font-weight:600;">
+            <span id="berandaSubStat">Msk: 0 hr • Plg: 0 hr • Kinerja: 0</span>
+            <span>Ketuk rincian ›</span>
+          </div>
+        </div>
 
         <div class="status-grid">
           <div class="stat-box">
@@ -486,7 +561,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: SURAT MASUK, DISPOSISI LURAH & UNDANGAN (V4) -->
+    <!-- TAB 3: SURAT MASUK, DISPOSISI LURAH & UNDANGAN -->
     <section id="tabSurat" class="tab-pane">
       <div class="sub-pill-bar">
         <button id="subBtnSurat" class="sub-pill active" onclick="switchSubSurat('paneSuratMasuk')">📨 Surat & Disposisi</button>
@@ -683,10 +758,10 @@
             </div>
           </div>
 
-          <div class="stat-box" style="background:var(--primary-soft);border-color:#bbf7d0;">
-            <div class="stat-label" style="color:#166534;">ESTIMASI CAPAIAN TUNJANGAN KINERJA</div>
-            <div class="stat-val" id="rkNominal" style="color:#14532d;font-size:20px;">Rp 0</div>
-            <div class="stat-sub" id="rkTotalPersen" style="color:#166534;">Total Skor: 0%</div>
+          <div class="stat-box" style="background:linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);border-color:#6ee7b7;">
+            <div class="stat-label" style="color:#065f46;">ESTIMASI CAPAIAN TUNJANGAN KINERJA</div>
+            <div class="stat-val" id="rkNominal" style="color:#042f2e;font-size:21px;">Rp 0</div>
+            <div class="stat-sub" id="rkTotalPersen" style="color:#065f46;">Total Skor: 0%</div>
           </div>
         </div>
       </div>
@@ -747,30 +822,30 @@
     </section>
   </main>
 
-  <!-- BOTTOM NAVIGATION -->
+  <!-- FLOATING BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-tabBeranda" onclick="pindahTab('tabBeranda')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
       <span>Beranda</span>
     </button>
     <button class="nav-btn" id="nav-tabKinerja" onclick="pindahTab('tabKinerja')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+      <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
       <span>Lapor</span>
     </button>
     <button class="nav-btn" id="nav-tabSurat" onclick="pindahTab('tabSurat');muatSuratMasuk();">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+      <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
       <span>Surat</span>
     </button>
     <button class="nav-btn" id="nav-tabPantauan" onclick="pindahTab('tabPantauan');muatPantauanTim();">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
       <span>Tim</span>
     </button>
     <button class="nav-btn" id="nav-tabRekap" onclick="pindahTab('tabRekap');muatRekapBulanan();">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
       <span>Rekap</span>
     </button>
     <button class="nav-btn hidden" id="nav-tabAdmin" onclick="pindahTab('tabAdmin');muatPanelAdminAwal();">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
       <span>Admin</span>
     </button>
   </nav>
@@ -781,27 +856,28 @@
   <div class="modal-sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <h3 id="modalPresensiTitle" style="font-size:16px;font-weight:800;">Presensi Masuk Kantor</h3>
-      <button onclick="tutupModalPresensi()" style="border:none;background:#f1f5f9;padding:6px 10px;border-radius:8px;font-weight:700;">✕</button>
+      <button onclick="tutupModalPresensi()" style="border:none;background:#f1f5f9;padding:6px 11px;border-radius:10px;font-weight:800;">✕</button>
     </div>
     <p id="modalGpsInfo" style="font-size:12px;color:var(--primary);margin-bottom:12px;font-weight:700;">Menghitung jarak dari Kalurahan...</p>
     <div id="modalRadiusAlert" class="alert-radius-box hidden"></div>
 
     <div id="liveCamContainer" class="live-cam-frame">
       <video id="videoSelfie" autoplay playsinline muted></video>
-      <div id="liveCamBadge" class="live-cam-status">Posisikan wajah di dalam kotak</div>
+      <div class="face-guide-ring"></div>
+      <div id="liveCamBadge" class="live-cam-status">Posisikan wajah di dalam lingkaran</div>
     </div>
 
     <div id="fallbackCamContainer" class="cam-box hidden" onclick="document.getElementById('inputFotoPresensi').click()">
       <div id="camPlaceholderPres">
         <div style="font-size:28px;">🤳</div>
         <div style="font-size:13px;font-weight:700;margin-top:4px;">Ambil Foto Selfie Kehadiran</div>
-        <div style="font-size:11px;color:var(--muted);">Izin kamera langsung diblokir, tap untuk buka kamera HP</div>
+        <div style="font-size:11px;color:var(--muted);">Tap untuk membuka kamera depan HP Anda</div>
       </div>
       <img id="previewFotoPresensi" class="cam-preview" />
     </div>
     <input type="file" id="inputFotoPresensi" accept="image/*" capture="user" class="hidden" onchange="prosesGambar(this, 'PRESENSI')" />
 
-    <div style="margin-top:14px;">
+    <div style="margin-top:15px;">
       <button id="btnSubmitPresensi" class="btn btn-primary" onclick="kirimPresensi()">📸 Kirim Presensi Sekarang</button>
     </div>
   </div>
@@ -904,6 +980,18 @@
     showToast(String(msg));
   };
 
+  function toggleLihatPin() {
+    const inp = document.getElementById("loginPin");
+    const btn = document.querySelector(".pin-eye");
+    if (inp.type === "password") {
+      inp.type = "text";
+      btn.innerText = "Sembunyi";
+    } else {
+      inp.type = "password";
+      btn.innerText = "Lihat";
+    }
+  }
+
   function jalankanJam() {
     setInterval(() => {
       const now = new Date();
@@ -958,7 +1046,7 @@
     const radiusMaks = parseFloat(sysConfig.RADIUS_MAKS_METER || 150);
 
     if (jarak !== null) {
-      txt.innerText = `Jarak Kantor: ${jarak.toLocaleString("id-ID")}m`;
+      txt.innerText = `Jarak: ${jarak.toLocaleString("id-ID")}m`;
       dot.className = jarak <= radiusMaks ? "dot ok" : "dot err";
     } else {
       txt.innerText = "GPS Terkunci";
@@ -971,10 +1059,10 @@
     const txt = document.getElementById("gpsText");
     if (!navigator.geolocation) {
       dot.className = "dot err";
-      txt.innerText = "GPS tidak didukung";
+      txt.innerText = "GPS mati";
       return;
     }
-    txt.innerText = "Menghitung jarak...";
+    txt.innerText = "Mencari GPS...";
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         currentCoords.lat = pos.coords.latitude.toFixed(6);
@@ -983,7 +1071,7 @@
       },
       () => {
         dot.className = "dot err";
-        txt.innerText = "Aktifkan GPS HP!";
+        txt.innerText = "Aktifkan GPS!";
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -1105,7 +1193,12 @@
 
     showLoader("Memuat data hari ini...");
     try {
-      const initJson = await postApi({ action: "init", id_pamong: currentUser.id_pamong });
+      const ymNow = new Date().toISOString().slice(0, 7);
+      const [initJson, rekapJson] = await Promise.all([
+        postApi({ action: "init", id_pamong: currentUser.id_pamong }),
+        postApi({ action: "rekap_bulanan", bulan: ymNow })
+      ]);
+
       if (initJson.status === "success") {
         sysConfig = initJson.config || {};
         pamongListCache = initJson.pamong_list || [];
@@ -1152,7 +1245,6 @@
           document.getElementById("btnPresensiMasuk").style.opacity = "0.45";
         }
 
-        // TAMPILKAN RIWAYAT LAPORAN KEGIATAN HARI INI DI BERANDA
         const listEl = document.getElementById("listKinerjaHariIni");
         const myKinerja = initJson.today_kinerja || [];
         if (myKinerja.length > 0) {
@@ -1172,6 +1264,16 @@
         }
 
         isiCheckboxPamong();
+      }
+
+      if (rekapJson.status === "success" && r !== "ADMIN_ONLY") {
+        const myRec = (rekapJson.rekap || []).find(x => x.id_pamong === currentUser.id_pamong);
+        if (myRec) {
+          document.getElementById("berandaProgressCard").classList.remove("hidden");
+          document.getElementById("berandaPersenText").innerText = `${myRec.persen_tukin}%`;
+          document.getElementById("berandaProgressFill").style.width = `${Math.min(100, myRec.persen_tukin)}%`;
+          document.getElementById("berandaSubStat").innerText = `Msk: ${myRec.hadir_masuk + myRec.dinas_luar} hr • Plg: ${myRec.hadir_pulang + myRec.dinas_luar} hr • Foto: ${myRec.foto_kinerja}`;
+        }
       }
     } catch (e) {
       console.error(e);
@@ -1292,7 +1394,7 @@
       video.srcObject = activeCameraStream;
       await video.play();
       isLiveCameraReady = true;
-      badge.innerText = "Posisikan wajah di dalam kotak";
+      badge.innerText = "Posisikan wajah di dalam lingkaran";
     } catch (err) {
       liveBox.classList.add("hidden");
       fallbackBox.classList.remove("hidden");
@@ -1658,7 +1760,7 @@
     if (res.status === "success") muatUndangan();
   }
 
-  // PANTAUAN TIM REAL-TIME (KEHADIRAN & LINIMASA FOTO LAPANGAN)
+  // PANTAUAN TIM REAL-TIME
   async function muatPantauanTim() {
     showLoader("Memuat pantauan tim...");
     try {
@@ -1840,7 +1942,6 @@
           </div>
         `).join("");
 
-        // MODERASI LAPORAN KINERJA / IZIN (ADMIN)
         if (currentUser.role === "ADMIN" || currentUser.role === "ADMIN_ONLY") {
           const semuaLaporan = [];
           window._adminRekapCache.forEach(item => {
