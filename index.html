@@ -1258,11 +1258,13 @@
         elJamMasuk.innerText = "--:--";
         elJamMasuk.style.fontSize = "18px";
         elStatMasuk.innerText = "Belum presensi";
+        elStatMasuk.style.fontSize = "11px";
         elStatMasuk.style.color = "var(--muted)";
 
         elJamPulang.innerText = "--:--";
         elJamPulang.style.fontSize = "18px";
         elStatPulang.innerText = "Belum presensi";
+        elStatPulang.style.fontSize = "11px";
         elStatPulang.style.color = "var(--muted)";
 
         btnMasuk.disabled = false;
@@ -1275,27 +1277,32 @@
         const dl = initJson.today_dl;
         const statusKhusus = ["DINAS_LUAR", "IZIN", "SAKIT"];
 
-        // Cek apakah tercatat Dinas Luar / Izin / Sakit (APPROVED atau dari log_presensi)
+        // Cek apakah tercatat Dinas Luar / Izin / Sakit yang sudah ACC Lurah
         const isIzinAcc =
           (dl && dl.status_approval === "APPROVED") ||
           (p && statusKhusus.includes(p.status_masuk));
 
         if (isIzinAcc) {
           const katRaw = dl?.kategori || p?.status_masuk || "";
-          const labelUtama = katRaw.replace("_", " "); // "DINAS LUAR", "IZIN", atau "SAKIT"
+          const labelUtama = katRaw.replace("_", " ");
+          const jamTampil = p?.jam_masuk
+            ? p.jam_masuk.slice(0, 5)
+            : (dl?.created_at ? new Date(new Date(dl.created_at).getTime() + 7 * 3600 * 1000).toISOString().slice(11, 16) : "07:30");
 
-          elJamMasuk.innerText = labelUtama;
-          elJamMasuk.style.fontSize = "15px";
-          elStatMasuk.innerText = "ACC Lurah";
+          elJamMasuk.innerText = jamTampil;
+          elJamMasuk.style.fontSize = "18px";
+          elStatMasuk.innerText = `${labelUtama} • ACC Lurah`;
+          elStatMasuk.style.fontSize = "10.5px";
           elStatMasuk.style.color = "#16a34a";
 
           btnMasuk.disabled = true;
           btnMasuk.style.opacity = "0.45";
 
           if (katRaw === "IZIN" || katRaw === "SAKIT") {
-            elJamPulang.innerText = labelUtama;
-            elJamPulang.style.fontSize = "15px";
-            elStatPulang.innerText = "ACC Lurah";
+            elJamPulang.innerText = sysConfig.JAM_PULANG_MIN || "15:30";
+            elJamPulang.style.fontSize = "18px";
+            elStatPulang.innerText = `${labelUtama} • ACC Lurah`;
+            elStatPulang.style.fontSize = "10.5px";
             elStatPulang.style.color = "#16a34a";
             btnPulang.disabled = true;
             btnPulang.style.opacity = "0.45";
@@ -1327,6 +1334,7 @@
           elJamPulang.innerText = p.jam_pulang.slice(0, 5);
           elJamPulang.style.fontSize = "18px";
           elStatPulang.innerText = p.status_pulang.replace("_", " ");
+          elStatPulang.style.fontSize = "11px";
           elStatPulang.style.color = "#d97706";
           btnPulang.disabled = true;
           btnPulang.style.opacity = "0.5";
@@ -2098,7 +2106,6 @@
       });
     });
 
-    // Opsi A: Dinas Luar hanya mengisi kolom Masuk; Izin/Sakit mengisi Masuk & Pulang
     (d.kinerja || []).forEach(k => {
       const kat = String(k.kategori || "").toUpperCase();
       if (["DINAS_LUAR", "IZIN", "SAKIT"].includes(kat) && k.status_approval === "APPROVED") {
