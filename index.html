@@ -197,10 +197,6 @@
       background: #450a0a; border: 1px solid #991b1b; color: #fecaca;
       padding: 13px 15px; border-radius: 14px; font-size: 12.5px; font-weight: 600; margin-bottom: 12px;
     }
-    .alert-dl-box {
-      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
-      padding: 11px 13px; border-radius: 13px; font-size: 12px; font-weight: 600; margin-bottom: 12px;
-    }
 
     /* STATUS GRID & PROGRESS CAPAIAN */
     .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -462,8 +458,6 @@
           <span>Status Kehadiran Hari Ini</span>
           <span id="badgeTanggal" class="badge bg-green">-</span>
         </div>
-
-        <div id="dlLockAlert" class="alert-dl-box hidden"></div>
 
         <!-- RINGKASAN PROGRES BULAN INI -->
         <div id="berandaProgressCard" class="mini-progress-card hidden" onclick="pindahTab('tabRekap');muatRekapBulanan();" style="cursor:pointer;">
@@ -1253,7 +1247,6 @@
         const elStatPulang = document.getElementById("valStatPulang");
         const btnMasuk = document.getElementById("btnPresensiMasuk");
         const btnPulang = document.getElementById("btnPresensiPulang");
-        const alertDl = document.getElementById("dlLockAlert");
 
         elJamMasuk.innerText = "--:--";
         elJamMasuk.style.fontSize = "18px";
@@ -1271,7 +1264,6 @@
         btnMasuk.style.opacity = "1";
         btnPulang.disabled = false;
         btnPulang.style.opacity = "1";
-        alertDl.classList.add("hidden");
 
         const p = initJson.today_presensi;
         const dl = initJson.today_dl;
@@ -1307,11 +1299,6 @@
             btnPulang.disabled = true;
             btnPulang.style.opacity = "0.45";
           }
-
-          if (dl) {
-            alertDl.innerText = `🔒 Presensi Pagi Terkunci: Tercatat ${labelUtama} (ACC Lurah) - "${dl.uraian}"`;
-            alertDl.classList.remove("hidden");
-          }
         } else {
           if (p && p.jam_masuk) {
             elJamMasuk.innerText = p.jam_masuk.slice(0, 5);
@@ -1322,9 +1309,6 @@
           }
 
           if (dl) {
-            const labelUtama = dl.kategori.replace("_", " ");
-            alertDl.innerText = `🔒 Presensi Pagi Terkunci: Pengajuan ${labelUtama} (${dl.status_approval}) - "${dl.uraian}"`;
-            alertDl.classList.remove("hidden");
             btnMasuk.disabled = true;
             btnMasuk.style.opacity = "0.45";
           }
