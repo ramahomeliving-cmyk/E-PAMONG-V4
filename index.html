@@ -324,7 +324,7 @@
   <span id="toastText" style="flex:1;line-height:1.35;">Berhasil!</span>
 </div>
 
-<!-- 1. LAYAR LOGIN SEKALI JALAN (DENGAN PREVIEW FOTO PAMONG) -->
+<!-- 1. LAYAR LOGIN SEKALI JALAN -->
 <div id="loginScreen" class="login-wrap hidden">
   <div class="login-card">
     <div class="login-banner">
@@ -648,7 +648,7 @@
       </div>
     </section>
 
-    <!-- TAB 5: REKAP BULANAN (RINGKASAN CAPAIAN PAMONG) -->
+    <!-- TAB 5: REKAP BULANAN -->
     <section id="tabRekap" class="tab-pane">
       <div class="card">
         <div class="card-title"><span>Rekap Capaian Bulanan</span></div>
@@ -694,7 +694,6 @@
 
     <!-- TAB 6: PANEL ADMIN / LURAH / PALAPA -->
     <section id="tabAdmin" class="tab-pane">
-      <!-- PERSETUJUAN LURAH (ACC DINAS LUAR / IZIN) -->
       <div id="cardApprovalLurah" class="card hidden">
         <div class="card-title"><span>Persetujuan Dinas Luar, Izin & Sakit</span></div>
         <div id="listApprovalLurah">
@@ -716,7 +715,6 @@
         </div>
       </div>
 
-      <!-- MODERASI & HAPUS LAPORAN KINERJA/IZIN -->
       <div id="cardModerasiAdmin" class="card hidden">
         <div class="card-title">
           <span>Moderasi Laporan Kinerja / Izin</span>
@@ -725,7 +723,6 @@
         <div id="adminDaftarLaporanList" style="max-height:360px;overflow-y:auto;"></div>
       </div>
 
-      <!-- RESET PERANGKAT & STATUS TELEGRAM -->
       <div id="cardResetPerangkat" class="card hidden">
         <div class="card-title"><span>Perangkat Terikat & Status Bot Telegram</span></div>
         <div id="adminListPerangkat" style="max-height:320px;overflow-y:auto;"></div>
@@ -787,7 +784,6 @@
       <button onclick="tutupModalPresensi()" style="border:none;background:#f1f5f9;padding:6px 10px;border-radius:8px;font-weight:700;">✕</button>
     </div>
     <p id="modalGpsInfo" style="font-size:12px;color:var(--primary);margin-bottom:12px;font-weight:700;">Menghitung jarak dari Kalurahan...</p>
-
     <div id="modalRadiusAlert" class="alert-radius-box hidden"></div>
 
     <div id="liveCamContainer" class="live-cam-frame">
@@ -815,7 +811,6 @@
 <div id="printArea"></div>
 
 <script>
-  // ENDPOINT BACKEND SUPABASE V4
   const API_URL = "https://opabeqmckalrkucsutly.supabase.co/functions/v1/epamong-api";
 
   let currentUser = null;
@@ -1032,7 +1027,6 @@
     document.getElementById("loginPin").focus();
   }
 
-  // LOGIN & LOGOUT (SUPABASE V4)
   async function muatDaftarLogin() {
     document.getElementById("loginScreen").classList.remove("hidden");
     showLoader("Memuat daftar pamong...");
@@ -1089,7 +1083,6 @@
     location.reload();
   }
 
-  // DASHBOARD UTAMA
   async function tampilkanDashboard() {
     document.getElementById("appShell").classList.remove("hidden");
     document.getElementById("hdrNamaUser").innerText = currentUser.nama;
@@ -1117,6 +1110,15 @@
         sysConfig = initJson.config || {};
         pamongListCache = initJson.pamong_list || [];
         updateStatusJarakHeader();
+
+        const me = pamongListCache.find(x => x.id_pamong === currentUser.id_pamong);
+        if (me) {
+          currentUser.foto_url = me.foto_url || currentUser.foto_url;
+          currentUser.telegram_connected = Boolean(me.telegram_chat_id);
+          localStorage.setItem("epamong_v4_session", JSON.stringify({ user: currentUser, session_token: sessionToken }));
+          renderHeaderAvatar(currentUser.foto_url);
+          if (currentUser.telegram_connected) document.getElementById("tgWarningBanner").classList.add("hidden");
+        }
 
         document.getElementById("cfgJamMasuk").value = sysConfig.JAM_MASUK_MAKS || "07:30";
         document.getElementById("cfgJamPulang").value = sysConfig.JAM_PULANG_MIN || "15:30";
@@ -1150,6 +1152,25 @@
           document.getElementById("btnPresensiMasuk").style.opacity = "0.45";
         }
 
+        // TAMPILKAN RIWAYAT LAPORAN KEGIATAN HARI INI DI BERANDA
+        const listEl = document.getElementById("listKinerjaHariIni");
+        const myKinerja = initJson.today_kinerja || [];
+        if (myKinerja.length > 0) {
+          listEl.innerHTML = myKinerja.map(item => `
+            <div class="list-item">
+              <img src="${item.foto_url}" class="thumb" onerror="this.style.display='none'" />
+              <div style="flex:1;">
+                <span class="badge bg-blue">${item.kategori.replace("_", " ")}</span>
+                <span class="badge ${item.status_approval === 'APPROVED' ? 'bg-green' : item.status_approval === 'REJECTED' ? 'bg-red' : 'bg-amber'}">${item.status_approval}</span>
+                <span style="font-size:11px;color:var(--muted);margin-left:6px;">${item.waktu || ""}</span>
+                <div style="font-size:13px;font-weight:600;margin-top:4px;">${item.uraian}</div>
+              </div>
+            </div>
+          `).join("");
+        } else {
+          listEl.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;">Belum ada laporan kegiatan hari ini.</p>';
+        }
+
         isiCheckboxPamong();
       }
     } catch (e) {
@@ -1169,7 +1190,6 @@
     document.getElementById(id).classList.toggle("hidden");
   }
 
-  // HASH ANTI-DUPLIKAT FOTO GALERI
   async function hitungHashFile(file) {
     try {
       const buffer = await file.arrayBuffer();
@@ -1252,7 +1272,6 @@
     reader.readAsDataURL(file);
   }
 
-  // LIVE CAMERA SELFIE BINGKAI KOTAK 1:1
   async function nyalakanKameraSelfie() {
     const video = document.getElementById("videoSelfie");
     const liveBox = document.getElementById("liveCamContainer");
@@ -1421,9 +1440,7 @@
     }
   }
 
-  // =========================================================================
-  // MODUL SURAT MASUK, DISPOSISI LURAH & UNDANGAN RSVP (V4)
-  // =========================================================================
+  // SURAT MASUK, DISPOSISI & UNDANGAN
   function switchSubSurat(paneId) {
     document.getElementById("paneSuratMasuk").classList.add("hidden");
     document.getElementById("paneUndangan").classList.add("hidden");
@@ -1641,31 +1658,52 @@
     if (res.status === "success") muatUndangan();
   }
 
-  // PANTAUAN TIM REAL-TIME
+  // PANTAUAN TIM REAL-TIME (KEHADIRAN & LINIMASA FOTO LAPANGAN)
   async function muatPantauanTim() {
     showLoader("Memuat pantauan tim...");
     try {
-      const listRes = await postApi({ action: "public_login_list" });
-      const pamongs = listRes.pamong || [];
-      document.getElementById("listPantauanHadir").innerHTML = pamongs.map(p => {
-        const inisial = (p.nama || "EG").split(" ").map(w => w[0]).slice(0, 2).join("");
-        const avatarHtml = p.foto_url
-          ? `<div class="mini-avatar"><img src="${p.foto_url}" onerror="this.parentElement.innerText='${inisial}'"></div>`
-          : `<div class="mini-avatar">${inisial}</div>`;
-        return `
-          <div class="list-item" style="justify-content:space-between;align-items:center;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              ${avatarHtml}
-              <div>
-                <div style="font-size:13px;font-weight:700;">${p.nama}</div>
-                <div style="font-size:11px;color:var(--muted);">${p.jabatan} • ${p.wilayah}</div>
+      const json = await postApi({ action: "pantauan_hari_ini" });
+      if (json.status === "success") {
+        const hadirHtml = (json.data.kehadiran || []).map(k => {
+          let badgeClass = "bg-gray";
+          if (k.status.includes("TEPAT")) badgeClass = "bg-green";
+          else if (k.status.includes("TERLAMBAT") || k.status.includes("DINAS")) badgeClass = "bg-amber";
+          else if (k.status.includes("IZIN") || k.status.includes("SAKIT")) badgeClass = "bg-blue";
+
+          const inisial = (k.nama || "EG").split(" ").map(w => w[0]).slice(0, 2).join("");
+          const avatarHtml = k.foto_url
+            ? `<div class="mini-avatar"><img src="${k.foto_url}" onerror="this.parentElement.innerText='${inisial}'"></div>`
+            : `<div class="mini-avatar">${inisial}</div>`;
+
+          return `
+            <div class="list-item" style="justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${avatarHtml}
+                <div>
+                  <div style="font-size:13px;font-weight:700;">${k.nama}</div>
+                  <div style="font-size:11px;color:var(--muted);">${k.jabatan} • Masuk: ${k.jam_masuk} | Pulang: ${k.jam_pulang}</div>
+                </div>
               </div>
+              <span class="badge ${badgeClass}">${k.status}</span>
             </div>
-            <span class="badge bg-green">AKTIF</span>
+          `;
+        }).join("");
+        document.getElementById("listPantauanHadir").innerHTML = hadirHtml;
+
+        const feedList = json.data.feed_kinerja || [];
+        const feedHtml = feedList.length ? feedList.map(f => `
+          <div class="list-item">
+            <img src="${f.foto_url}" class="thumb" onerror="this.style.display='none'" />
+            <div style="flex:1;">
+              <div style="font-size:12px;font-weight:700;">${f.nama} <span style="font-weight:400;color:var(--muted);">(${f.jabatan})</span></div>
+              <div style="font-size:12px;margin:3px 0;">${f.uraian}</div>
+              <span class="badge bg-green">${f.kategori.replace("_", " ")}</span>
+              <span style="font-size:10px;color:var(--muted);margin-left:5px;">Pukul ${f.waktu}</span>
+            </div>
           </div>
-        `;
-      }).join("");
-      document.getElementById("listFeedPublik").innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;">Pantauan aktivitas harian tersimpan di database Kalurahan.</p>';
+        `).join("") : '<p style="font-size:12px;color:var(--muted);text-align:center;">Belum ada aktivitas lapangan hari ini.</p>';
+        document.getElementById("listFeedPublik").innerHTML = feedHtml;
+      }
     } catch (e) {}
     hideLoader();
   }
@@ -1708,9 +1746,7 @@
     hideLoader();
   }
 
-  // =========================================================================
-  // PANEL ADMIN, ACC LURAH & CETAK PDF A4 V3
-  // =========================================================================
+  // PANEL ADMIN, ACC LURAH & CETAK PDF A4
   async function muatPanelAdminAwal() {
     const r = currentUser.role;
     if (r === "LURAH" || r === "ADMIN") {
@@ -1766,6 +1802,8 @@
         const cfg = json.config || {};
         const targetHari = Number(cfg.TARGET_HARI_KERJA || 20);
         const targetFoto = Number(cfg.TARGET_FOTO_KINERJA || 30);
+        const presMap = json.presensi_map || {};
+        const kinMap = json.kinerja_map || {};
 
         window._adminRekapCache = (json.rekap || []).map(item => {
           const masukSah = item.hadir_masuk + item.dinas_luar;
@@ -1777,7 +1815,9 @@
           return {
             bulan,
             config: cfg,
-            profil: { nama: item.nama, jabatan: item.jabatan, wilayah: item.wilayah, pagu: item.pagu },
+            profil: { id_pamong: item.id_pamong, nama: item.nama, jabatan: item.jabatan, wilayah: item.wilayah, pagu: item.pagu },
+            presensi: presMap[item.id_pamong] || [],
+            kinerja: kinMap[item.id_pamong] || [],
             ringkasan: {
               masuk_sah: masukSah, pulang_sah: pulangSah, target_hari: targetHari,
               izin_dinas_luar: item.dinas_luar, terlambat_masuk: 0, pulang_cepat: 0,
@@ -1799,6 +1839,32 @@
             <button class="btn btn-blue btn-sm" onclick="cetakLaporanAdmin(window._adminRekapCache[${idx}])">Cetak PDF</button>
           </div>
         `).join("");
+
+        // MODERASI LAPORAN KINERJA / IZIN (ADMIN)
+        if (currentUser.role === "ADMIN" || currentUser.role === "ADMIN_ONLY") {
+          const semuaLaporan = [];
+          window._adminRekapCache.forEach(item => {
+            (item.kinerja || []).forEach(k => semuaLaporan.push({ ...k, nama_pamong: item.profil.nama }));
+          });
+          semuaLaporan.sort((a, b) => (b.tanggal + b.waktu).localeCompare(a.tanggal + a.waktu));
+
+          document.getElementById("badgeJumlahLaporanAdmin").innerText = semuaLaporan.length;
+          document.getElementById("cardModerasiAdmin").classList.remove("hidden");
+          const listMod = document.getElementById("adminDaftarLaporanList");
+          listMod.innerHTML = semuaLaporan.length === 0
+            ? '<p style="font-size:12px;color:var(--muted);text-align:center;">Tidak ada laporan kinerja/izin pada bulan ini.</p>'
+            : semuaLaporan.map(lap => `
+              <div class="list-item" style="align-items:center;">
+                <img src="${lap.foto_url}" class="thumb" onerror="this.style.display='none'" />
+                <div style="flex:1;">
+                  <div style="font-size:12px;font-weight:700;">${lap.nama_pamong}</div>
+                  <div style="font-size:11px;color:var(--muted);">${formatTanggalIndo(lap.tanggal)} ${lap.waktu} • <span class="badge bg-blue">${lap.kategori}</span></div>
+                  <div style="font-size:12px;margin-top:3px;">${lap.uraian}</div>
+                </div>
+                <button class="btn-danger-sm" onclick="hapusLaporanAdmin('${lap.id_laporan}')">Hapus</button>
+              </div>
+            `).join("");
+        }
       }
     } catch (e) {
       alert("Gagal memuat data admin.");
@@ -1806,12 +1872,75 @@
     hideLoader();
   }
 
-  function cetakLaporanAdmin(d) {
+  async function hapusLaporanAdmin(idLaporan) {
+    if (!confirm("Yakin ingin menghapus laporan ini secara permanen?")) return;
+    showLoader("Menghapus laporan...");
+    const res = await postApi({ action: "admin_hapus_kinerja", id_laporan: idLaporan });
+    hideLoader();
+    showToast(res.message, res.status !== "success");
+    if (res.status === "success") muatRekapSemuaAdmin();
+  }
+
+  function gabungkanKehadiranUntukCetak(d) {
+    const mapTanggal = new Map();
+    (d.presensi || []).forEach(p => {
+      mapTanggal.set(p.tanggal, {
+        tanggal: p.tanggal,
+        jam_masuk: p.jam_masuk ? p.jam_masuk.slice(0, 5) : "-",
+        status_masuk: p.status_masuk || "-",
+        jam_pulang: p.jam_pulang ? p.jam_pulang.slice(0, 5) : "-",
+        status_pulang: p.status_pulang || "-"
+      });
+    });
+    (d.kinerja || []).forEach(k => {
+      const kat = String(k.kategori || "").toUpperCase();
+      if (["DINAS_LUAR", "IZIN", "SAKIT"].includes(kat) && k.status_approval !== "REJECTED") {
+        const labelKat = kat.replace("_", " ");
+        if (!mapTanggal.has(k.tanggal)) {
+          mapTanggal.set(k.tanggal, { tanggal: k.tanggal, jam_masuk: k.waktu || "-", status_masuk: labelKat, jam_pulang: "-", status_pulang: labelKat });
+        }
+      }
+    });
+    return Array.from(mapTanggal.values()).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+  }
+
+  async function cetakLaporanAdmin(d) {
     if (!d) return alert("Data rekap belum dimuat.");
     const cfg = d.config;
     const p = d.profil;
     const r = d.ringkasan;
     const periodeLabel = formatBulanIndonesia(d.bulan);
+
+    showLoader("Menyiapkan dokumen & foto lampiran...");
+
+    const gabunganPresensi = gabungkanKehadiranUntukCetak(d);
+    const rowsPresensi = gabunganPresensi.length ? gabunganPresensi.map((item, idx) => `
+      <tr>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td style="text-align:center;">${formatTanggalIndo(item.tanggal)}</td>
+        <td style="text-align:center;">${item.jam_masuk || "-"}</td>
+        <td>${item.status_masuk || "-"}</td>
+        <td style="text-align:center;">${item.jam_pulang || "-"}</td>
+        <td>${item.status_pulang || "-"}</td>
+      </tr>
+    `).join("") : '<tr><td colspan="6" style="text-align:center;">Tidak ada data kehadiran bulan ini.</td></tr>';
+
+    const rowsKinerja = (d.kinerja || []).length ? d.kinerja.map((item, idx) => `
+      <tr>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td style="text-align:center;">${formatTanggalIndo(item.tanggal)} ${item.waktu || ""}</td>
+        <td style="text-align:center;">${item.kategori.replace("_", " ")}</td>
+        <td>${item.uraian}</td>
+        <td style="text-align:center;">${item.status_approval || "APPROVED"}</td>
+      </tr>
+    `).join("") : '<tr><td colspan="5" style="text-align:center;">Tidak ada laporan kegiatan bulan ini.</td></tr>';
+
+    const fotoCards = (d.kinerja || []).filter(k => k.foto_url).map((k, idx) => `
+      <div class="photo-card">
+        <img src="${k.foto_url}" />
+        <p><b>${idx + 1}. [${k.kategori.replace("_", " ")}] ${formatTanggalIndo(k.tanggal)}</b><br/>${k.uraian}</p>
+      </div>
+    `).join("");
 
     const printEl = document.getElementById("printArea");
     printEl.innerHTML = `
@@ -1827,7 +1956,23 @@
         <tr><td>Jabatan / Wilayah</td><td>: ${p.jabatan} (${p.wilayah})</td></tr>
       </table>
 
-      <b>RINGKASAN PERHITUNGAN TUNJANGAN KINERJA</b>
+      <b>A. RINCIAN PRESENSI HARIAN & DINAS LUAR</b>
+      <table class="p-table">
+        <thead>
+          <tr><th>No</th><th>Tanggal</th><th>Jam Masuk</th><th>Status Masuk</th><th>Jam Pulang</th><th>Status Pulang</th></tr>
+        </thead>
+        <tbody>${rowsPresensi}</tbody>
+      </table>
+
+      <b>B. RINCIAN KINERJA, DINAS LUAR & IZIN</b>
+      <table class="p-table">
+        <thead>
+          <tr><th>No</th><th>Waktu</th><th>Kategori</th><th>Uraian Kegiatan</th><th>Status</th></tr>
+        </thead>
+        <tbody>${rowsKinerja}</tbody>
+      </table>
+
+      <b>C. RINGKASAN PERHITUNGAN TUNJANGAN KINERJA</b>
       <table class="p-table">
         <tr>
           <td style="width:48%;">Presensi Masuk Tepat Waktu + Dinas Luar</td>
@@ -1893,7 +2038,27 @@
           </td>
         </tr>
       </table>
+
+      ${fotoCards ? `
+        <div class="page-break">
+          <div class="p-header">
+            <h3>LAMPIRAN DOKUMENTASI FOTO KINERJA</h3>
+            <p>${p.nama} (${p.jabatan}) — Periode ${periodeLabel}</p>
+          </div>
+          <div class="photo-grid">${fotoCards}</div>
+        </div>
+      ` : ""}
     `;
+
+    const imgs = Array.from(printEl.querySelectorAll("img"));
+    await Promise.all(imgs.map(img => new Promise(resolve => {
+      if (img.complete) return resolve();
+      img.onload = resolve;
+      img.onerror = resolve;
+      setTimeout(resolve, 5000);
+    })));
+
+    hideLoader();
     window.print();
   }
 
