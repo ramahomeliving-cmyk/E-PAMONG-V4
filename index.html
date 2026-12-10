@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>E-Pamong Kalurahan Gulurejo V4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
+    .tab-active { background-color: #065f46; color: #ffffff; box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: absolute; left: 0; top: 0; width: 100%; background: white; padding: 0; margin: 0; }
+      @page { size: A4 landscape; margin: 12mm; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
+
+  <!-- LOADING OVERLAY -->
+  <div id="loader" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex-col items-center justify-center text-white">
+    <div class="w-12 h-12 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin mb-3"></div>
+    <p id="loaderText" class="text-sm font-semibold tracking-wide">Memproses data...</p>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-4 right-4 left-4 md:left-auto md:w-96 z-50 hidden transform transition-all duration-300">
+    <div id="toastBox" class="p-4 rounded-xl shadow-xl border text-sm font-medium flex items-start gap-3 bg-white">
+      <i id="toastIcon" class="fa-solid fa-circle-info mt-0.5 text-lg"></i>
+      <div id="toastMsg" class="flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HALAMAN LOGIN -->
+  <!-- ===================================================================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-emerald-950 text-white p-6 text-center relative">
+        <div class="w-16 h-16 bg-emerald-500/20 border border-emerald-400/40 rounded-2xl flex items-center justify-center mx-auto mb-3">
+          <i class="fa-solid fa-landmark text-3xl text-emerald-300"></i>
+        </div>
+        <h1 class="text-xl font-extrabold tracking-tight">E-PAMONG GULUREJO</h1>
+        <p class="text-xs text-emerald-300 mt-1">Sistem Presensi, Kinerja & Persuratan Digital V4</p>
+        <span class="inline-block mt-2 px-2.5 py-0.5 bg-emerald-800/80 text-emerald-200 text-[10px] font-semibold rounded-full">
+          Kapanewon Lendah • Kabupaten Kulon Progo
+        </span>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- PREVIEW PROFIL PAMONG -->
+        <div class="flex items-center gap-4 p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
+          <img id="loginAvatar" src="https://ui-avatars.com/api/?name=Pamong+Gulurejo&background=065f46&color=fff" alt="Foto Profil" class="w-14 h-14 rounded-xl object-cover border-2 border-emerald-600 shadow-xs bg-white" />
+          <div class="overflow-hidden">
+            <p id="loginPreviewNama" class="font-bold text-slate-800 truncate">Pilih Nama Pamong</p>
+            <p id="loginPreviewJabatan" class="text-xs text-emerald-700 font-semibold truncate">Kalurahan Gulurejo</p>
+            <p id="loginPreviewWilayah" class="text-[11px] text-slate-500 truncate">Silakan pilih akun di bawah</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Nama Pamong / Pejabat</label>
+          <select id="selectPamongLogin" onchange="onSelectPamongLogin()" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+            <option value="">-- Memuat daftar pamong... --</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">PIN Keamanan</label>
+          <div class="relative">
+            <input type="password" id="inputPinLogin" inputmode="numeric" maxlength="8" placeholder="Masukkan PIN Anda" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-bold tracking-widest focus:ring-2 focus:ring-emerald-600 focus:outline-none" onkeydown="if(event.key==='Enter') handleLogin()" />
+            <button type="button" onclick="togglePin()" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600">
+              <i id="eyeIcon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button onclick="handleLogin()" class="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-emerald-700/30 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i> MASUK APLIKASI
+        </button>
+
+        <div class="text-center text-[11px] text-slate-400 pt-1">
+          <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>
+          Proteksi Perangkat Aktif • Server Supabase Cloud
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APLIKASI UTAMA (SETELAH LOGIN) -->
+  <!-- ===================================================================== -->
+  <div id="mainApp" class="hidden max-w-5xl mx-auto">
+
+    <!-- HEADER BAR -->
+    <header class="bg-emerald-900 text-white px-4 py-4 shadow-md sticky top-0 z-30">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="userAvatar" src="" class="w-11 h-11 rounded-xl object-cover border-2 border-emerald-400 bg-white shrink-0" />
+          <div class="min-w-0">
+            <h2 id="userName" class="font-bold text-sm md:text-base truncate">-</h2>
+            <p id="userRoleText" class="text-xs text-emerald-200 truncate">-</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="liveClock" class="hidden sm:inline-block px-3 py-1 bg-emerald-950/60 rounded-lg text-xs font-mono font-bold text-emerald-300 border border-emerald-700/50">00:00:00</span>
+          <button onclick="handleLogout()" title="Keluar" class="px-3 py-2 bg-rose-600/90 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-power-off"></i> <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- BANNER STATUS TELEGRAM -->
+      <div id="tgWarningBanner" class="hidden mt-3 p-2.5 bg-amber-500/20 border border-amber-300/40 rounded-xl flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-amber-100">
+          <i class="fa-brands fa-telegram text-lg text-sky-300"></i>
+          <span>Telegram belum ditautkan! Ketik <b id="tgCmdHint" class="bg-black/30 px-1.5 py-0.5 rounded font-mono">/start PM01</b> ke Bot E-Pamong agar menerima notif Disposisi & ACC.</span>
+        </div>
+        <a href="https://t.me/SiapPamongGulurejo_bot" target="_blank" class="px-2.5 py-1 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-lg shrink-0">Buka Bot</a>
+      </div>
+    </header>
+
+    <!-- NAVIGASI TAB -->
+    <nav class="bg-white border-b border-slate-200 px-3 py-2.5 sticky top-[76px] z-20 overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-2 min-w-max">
+        <button onclick="switchTab('tabPresensi')" id="btn-tabPresensi" class="tab-btn tab-active px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
+          <i class="fa-solid fa-location-dot"></i> Presensi
+        </button>
+        <button onclick="switchTab('tabKinerja')" id="btn-tabKinerja" class="tab-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
+          <i class="fa-solid fa-camera"></i> Kinerja & Izin
+        </button>
+        <button onclick="switchTab('tabSurat')" id="btn-tabSurat" class="tab-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
+          <i class="fa-solid fa-envelope-open-text"></i> Surat & Disposisi
+        </button>
+        <button onclick="switchTab('tabUndangan')" id="btn-tabUndangan" class="tab-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
+          <i class="fa-solid fa-calendar-check"></i> Undangan & RSVP
+        </button>
+        <button onclick="switchTab('tabLurah')" id="btn-tabLurah" class="tab-btn hidden bg-slate-100 text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
+          <i class="fa-solid fa-stamp"></i> ACC Lurah
+        </button>
+        <button onclick="switchTab('tabRekap')" id="btn-tabRekap" class="tab-btn hidden bg-slate-100 text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
+          <i class="fa-solid fa-file-pdf"></i> Rekap & Cetak A4
+        </button>
+        <button onclick="switchTab('tabAdmin')" id="btn-tabAdmin" class="tab-btn hidden bg-slate-100 text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
+          <i class="fa-solid fa-sliders"></i> Admin
+        </button>
+      </div>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- KONTEN TAB 1: PRESENSI HARIAN                                       -->
+    <!-- =================================================================== -->
+    <main class="p-4 space-y-5">
+      <section id="tabPresensi" class="tab-pane space-y-4">
+        <!-- STATUS HARI INI -->
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p class="text-xs font-bold text-slate-400 uppercase">Status Kehadiran Hari Ini</p>
+              <h3 id="todayIndoDate" class="text-base font-extrabold text-slate-800">-</h3>
+            </div>
+            <button onclick="refreshLocation()" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-emerald-200">
+              <i class="fa-solid fa-crosshairs"></i> Cek GPS
+            </button>
+          </div>
+
+          <div id="dlLockAlert" class="hidden mb-4 p-3.5 bg-sky-50 border border-sky-200 rounded-xl text-xs text-sky-900">
+            <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-lock text-sky-600"></i> Presensi Pagi Terkunci Otomatis</p>
+            <p id="dlLockDesc" class="mt-1">Anda tercatat memiliki pengajuan Dinas Luar / Izin hari ini.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-400 uppercase">Jam Masuk</p>
+              <p id="statJamMasuk" class="text-lg font-extrabold text-slate-800 mt-0.5">--:--</p>
+              <span id="statBadgeMasuk" class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-600">Belum Presensi</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-400 uppercase">Jam Pulang</p>
+              <p id="statJamPulang" class="text-lg font-extrabold text-slate-800 mt-0.5">--:--</p>
+              <span id="statBadgePulang" class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-600">Belum Presensi</span>
+            </div>
+          </div>
+
+          <!-- INFO GPS -->
+          <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between text-xs mb-4">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-map-pin text-emerald-700 text-base"></i>
+              <div>
+                <p class="font-bold text-emerald-950" id="gpsStatusText">Mendeteksi lokasi GPS...</p>
+                <p class="text-[11px] text-emerald-700" id="gpsCoordText">Pastikan izin lokasi browser aktif</p>
+              </div>
+            </div>
+            <span id="gpsDistanceBadge" class="px-2.5 py-1 rounded-lg bg-white font-extrabold text-emerald-800 border border-emerald-200">-- m</span>
+          </div>
+
+          <!-- KAMERA SELFIE PRESENSI -->
+          <div class="space-y-3">
+            <label class="block text-xs font-bold text-slate-600 uppercase">Ambil Foto Selfie Lokasi</label>
+            <input type="file" id="camPresensi" accept="image/*" capture="user" onchange="previewImage(this, 'prevPresensi', 'presensi')" class="hidden" />
+            <div onclick="document.getElementById('camPresensi').click()" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-4 text-center cursor-pointer bg-slate-50 transition">
+              <img id="prevPresensi" class="hidden max-h-56 mx-auto rounded-xl object-cover mb-2 shadow-sm" />
+              <div id="placeholderPresensi" class="py-4">
+                <i class="fa-solid fa-camera text-3xl text-emerald-600 mb-2"></i>
+                <p class="text-xs font-bold text-slate-700">Ketuk untuk Buka Kamera Selfie</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Wajib menggunakan kamera langsung di lokasi kantor</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <button id="btnPresensiMasuk" onclick="submitPresensi('MASUK')" class="py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-md text-xs flex items-center justify-center gap-2">
+                <i class="fa-solid fa-right-to-bracket"></i> PRESENSI MASUK
+              </button>
+              <button id="btnPresensiPulang" onclick="submitPresensi('PULANG')" class="py-3.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow-md text-xs flex items-center justify-center gap-2">
+                <i class="fa-solid fa-right-from-bracket"></i> PRESENSI PULANG
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- KONTEN TAB 2: KINERJA & PENGAJUAN IZIN / DINAS LUAR                 -->
+      <!-- =================================================================== -->
+      <section id="tabKinerja" class="tab-pane hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-800">Laporan Kinerja & Pengajuan Izin</h3>
+            <p class="text-xs text-slate-500">Bukti kegiatan harian (bobot 50% tukin) atau pengajuan Dinas Luar / Izin ke Lurah.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Kategori Laporan</label>
+              <select id="katLaporan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+                <option value="KINERJA">📸 Foto Kegiatan Kinerja Harian</option>
+                <option value="DINAS_LUAR">🚗 Pengajuan Dinas Luar (Perlu ACC Lurah)</option>
+                <option value="IZIN">📄 Pengajuan Izin (Perlu ACC Lurah)</option>
+                <option value="SAKIT">🏥 Keterangan Sakit (Perlu ACC Lurah)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tanggal Kegiatan / Izin</label>
+              <input type="date" id="tglLaporan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Uraian Kegiatan / Keterangan</label>
+            <textarea id="uraianLaporan" rows="3" placeholder="Contoh: Rapat koordinasi pembangunan talud di Padukuhan Kragilan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Foto Bukti / Surat Tugas</label>
+            <div class="grid grid-cols-2 gap-2.5 mb-2">
+              <button type="button" onclick="document.getElementById('fileKinerjaCam').click()" class="py-2.5 px-3 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                <i class="fa-solid fa-camera"></i> Kamera
+              </button>
+              <button type="button" onclick="document.getElementById('fileKinerjaGal').click()" class="py-2.5 px-3 bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                <i class="fa-solid fa-image"></i> Galeri / File
+              </button>
+            </div>
+            <input type="file" id="fileKinerjaCam" accept="image/*" capture="environment" onchange="previewImage(this, 'prevKinerja', 'kinerja')" class="hidden" />
+            <input type="file" id="fileKinerjaGal" accept="image/*" onchange="previewImage(this, 'prevKinerja', 'kinerja')" class="hidden" />
+            <img id="prevKinerja" class="hidden max-h-56 mx-auto rounded-xl border border-slate-200 mt-2 shadow-xs" />
+          </div>
+
+          <button onclick="submitLaporan()" class="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-md text-xs flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i> KIRIM LAPORAN / PENGAJUAN
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- KONTEN TAB 3: SURAT MASUK & DISPOSISI LURAH (BARU V4)               -->
+      <!-- =================================================================== -->
+      <section id="tabSurat" class="tab-pane hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-800">Buku Agenda Surat Masuk & Disposisi</h3>
+            <p class="text-xs text-slate-500">Arsip digital terenkripsi & notifikasi disposisi real-time via Telegram.</p>
+          </div>
+          <button id="btnBukaFormSurat" onclick="toggleFormSurat()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs">
+            <i class="fa-solid fa-plus"></i> Input Surat
+          </button>
+        </div>
+
+        <!-- FORM TAMBAH SURAT MASUK (ADMIN / CARIK / PALAPA) -->
+        <div id="formTambahSurat" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-emerald-200 space-y-3.5">
+          <h4 class="font-extrabold text-sm text-emerald-900 border-b pb-2">Registrasi Surat Masuk Baru</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">No. Agenda</label>
+              <input type="text" id="smAgenda" placeholder="001/SM/XII/2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">No. Surat Asal</label>
+              <input type="text" id="smNomor" placeholder="005/124/2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Tanggal Surat</label>
+              <input type="date" id="smTanggal" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Instansi Pengirim</label>
+              <input type="text" id="smPengirim" placeholder="Kapanewon Lendah / Dinas PMD Kulon Progo" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Sifat Surat</label>
+              <select id="smSifat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                <option value="BIASA">BIASA</option>
+                <option value="PENTING">PENTING</option>
+                <option value="SEGERA">SEGERA</option>
+                <option value="RAHASIA">RAHASIA</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Perihal / Ringkasan Isi</label>
+            <input type="text" id="smPerihal" placeholder="Undangan Rakor Evaluasi Dana Keistimewaan..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Scan Dokumen Surat (PDF / Foto JPG)</label>
+            <input type="file" id="smFile" accept=".pdf,image/*" onchange="handleFileUploadRaw(this, 'surat')" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="toggleFormSurat()" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-bold">Batal</button>
+            <button type="button" onclick="simpanSuratMasuk()" class="px-4 py-2 bg-emerald-700 text-white rounded-xl text-xs font-bold">Simpan & Kirim Notif Lurah</button>
+          </div>
+        </div>
+
+        <!-- MODAL / PANEL DISPOSISI KHUSUS LURAH -->
+        <div id="panelDisposisiLurah" class="hidden bg-amber-50 rounded-2xl p-5 border-2 border-amber-300 shadow-md space-y-3.5">
+          <div class="flex justify-between items-center">
+            <h4 class="font-extrabold text-sm text-amber-950"><i class="fa-solid fa-pen-nib mr-1.5"></i>Lembar Disposisi Lurah</h4>
+            <button onclick="document.getElementById('panelDisposisiLurah').classList.add('hidden')" class="text-xs font-bold text-slate-500">Tutup ✕</button>
+          </div>
+          <p id="dispJudulSurat" class="text-xs font-bold text-slate-700 bg-white p-2.5 rounded-xl border border-amber-200">-</p>
+          <input type="hidden" id="dispIdSurat" />
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Pilih Instruksi Disposisi</label>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <label class="px-2.5 py-1.5 bg-white rounded-lg border cursor-pointer flex items-center gap-1.5"><input type="checkbox" name="chkInstruksi" value="Tindak Lanjuti" /> Tindak Lanjuti</label>
+              <label class="px-2.5 py-1.5 bg-white rounded-lg border cursor-pointer flex items-center gap-1.5"><input type="checkbox" name="chkInstruksi" value="Hadiri / Wakili" /> Hadiri / Wakili</label>
+              <label class="px-2.5 py-1.5 bg-white rounded-lg border cursor-pointer flex items-center gap-1.5"><input type="checkbox" name="chkInstruksi" value="Koordinasikan" /> Koordinasikan</label>
+              <label class="px-2.5 py-1.5 bg-white rounded-lg border cursor-pointer flex items-center gap-1.5"><input type="checkbox" name="chkInstruksi" value="Arsipkan" /> Arsipkan</label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Diteruskan Kepada Pamong (Centang Penerima)</label>
+            <div id="listCheckboxPenerimaDisp" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-44 overflow-y-auto p-2 bg-white rounded-xl border border-amber-200 text-xs"></div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Catatan Tambahan Lurah</label>
+            <textarea id="dispCatatanLurah" rows="2" placeholder="Tuliskan arahan khusus untuk pamong..." class="w-full px-3 py-2 rounded-xl border border-amber-300 text-xs bg-white"></textarea>
+          </div>
+
+          <button onclick="kirimDisposisiLurah()" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs shadow-sm">
+            <i class="fa-brands fa-telegram mr-1.5"></i> TERUSKAN DISPOSISI & KIRIM TELEGRAM
+          </button>
+        </div>
+
+        <!-- DAFTAR SURAT MASUK -->
+        <div id="listSuratContainer" class="space-y-3">
+          <div class="text-center py-8 text-xs text-slate-400">Memuat daftar surat masuk...</div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- KONTEN TAB 4: UNDANGAN & KONFIRMASI KEHADIRAN (RSVP)                -->
+      <!-- =================================================================== -->
+      <section id="tabUndangan" class="tab-pane hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-800">Agenda Undangan & Kehadiran (RSVP)</h3>
+            <p class="text-xs text-slate-500">Sebaran undangan rapat/kegiatan & konfirmasi kehadiran pamong.</p>
+          </div>
+          <button id="btnBukaFormUndangan" onclick="toggleFormUndangan()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs">
+            <i class="fa-solid fa-plus"></i> Buat Undangan
+          </button>
+        </div>
+
+        <!-- FORM BUAT UNDANGAN -->
+        <div id="formBuatUndangan" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-emerald-200 space-y-3.5">
+          <h4 class="font-extrabold text-sm text-emerald-900 border-b pb-2">Buat Undangan Kegiatan Baru</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nomor Undangan</label>
+              <input type="text" id="undNomor" placeholder="005/042/XII/2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Penyelenggara</label>
+              <input type="text" id="undPenyelenggara" value="Pemerintah Kalurahan Gulurejo" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Judul Acara / Rapat</label>
+            <input type="text" id="undJudul" placeholder="Rapat Koordinasi Pamong (Rakor Mingguan)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Tanggal Acara</label>
+              <input type="date" id="undTanggal" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Waktu (WIB)</label>
+              <input type="time" id="undWaktu" value="09:00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Tempat / Lokasi</label>
+              <input type="text" id="undLokasi" value="Aula Kantor Kalurahan Gulurejo" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-[11px] font-bold text-slate-600 uppercase">Daftar Peserta Undangan</label>
+              <button type="button" onclick="pilihSemuaPesertaUndangan()" class="text-[11px] font-bold text-emerald-700 hover:underline">Pilih Semua Pamong</button>
+            </div>
+            <div id="listCheckboxPesertaUnd" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-44 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200 text-xs"></div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Lampiran File Undangan (Opsional PDF/JPG)</label>
+            <input type="file" id="undFile" accept=".pdf,image/*" onchange="handleFileUploadRaw(this, 'undangan')" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="toggleFormUndangan()" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-bold">Batal</button>
+            <button type="button" onclick="simpanUndangan()" class="px-4 py-2 bg-emerald-700 text-white rounded-xl text-xs font-bold">Sebarkan Undangan & Notif Telegram</button>
+          </div>
+        </div>
+
+        <div id="listUndanganContainer" class="space-y-3">
+          <div class="text-center py-8 text-xs text-slate-400">Memuat agenda undangan...</div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- KONTEN TAB 5: PERSSETUJUAN LURAH (ACC DINAS LUAR / IZIN)            -->
+      <!-- =================================================================== -->
+      <section id="tabLurah" class="tab-pane hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+          <h3 class="text-base font-extrabold text-slate-800">Persetujuan Dinas Luar, Izin & Sakit</h3>
+          <p class="text-xs text-slate-500 mb-4">Pengajuan yang disetujui otomatis memperhitungkan bobot presensi dan mengunci presensi pagi pamong bersangkutan.</p>
+          <div id="listApprovalContainer" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- KONTEN TAB 6: REKAP BULANAN & CETAK LAPORAN A4 (PALAPA / ADMIN)     -->
+      <!-- =================================================================== -->
+      <section id="tabRekap" class="tab-pane hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-800">Rekapitulasi Presensi & Tukin Bulanan</h3>
+              <p class="text-xs text-slate-500">Bobot: 25% Masuk Tepat Waktu + 25% Pulang Tepat Waktu + 50% Kinerja.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="month" id="filterBulanRekap" onchange="loadRekapBulanan()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              <button onclick="window.print()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs">
+                <i class="fa-solid fa-print"></i> Cetak PDF A4
+              </button>
+            </div>
+          </div>
+
+          <!-- AREA CETAK A4 -->
+          <div id="printArea" class="overflow-x-auto">
+            <div class="hidden print:block text-center border-b-2 border-black pb-3 mb-4">
+              <h2 class="text-base font-bold uppercase">PEMERINTAH KABUPATEN KULON PROGO</h2>
+              <h3 class="text-sm font-bold uppercase">KAPANEWON LENDAH • KALURAHAN GULUREJO</h3>
+              <p class="text-xs mt-1" id="printSubTitle">Laporan Rekapitulasi Kehadiran & Capaian Kinerja Pamong</p>
+            </div>
+
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 border-y border-slate-300 text-slate-700">
+                  <th class="p-2.5 border border-slate-300 text-center">No</th>
+                  <th class="p-2.5 border border-slate-300">Nama Pamong</th>
+                  <th class="p-2.5 border border-slate-300">Jabatan</th>
+                  <th class="p-2.5 border border-slate-300 text-center">Masuk Tepat</th>
+                  <th class="p-2.5 border border-slate-300 text-center">Pulang Tepat</th>
+                  <th class="p-2.5 border border-slate-300 text-center">Dinas Luar</th>
+                  <th class="p-2.5 border border-slate-300 text-center">Foto Kinerja</th>
+                  <th class="p-2.5 border border-slate-300 text-center">Capaian (%)</th>
+                  <th class="p-2.5 border border-slate-300 text-right">Estimasi Tukin (Rp)</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRekap"></tbody>
+            </table>
+
+            <!-- BLOK TANDA TANGAN A4 -->
+            <div class="hidden print:grid grid-cols-3 gap-6 mt-8 text-xs text-center">
+              <div>
+                <p>Mengetahui,</p>
+                <p class="font-bold">Lurah Gulurejo</p>
+                <div class="h-16"></div>
+                <p class="font-bold underline">BEJASANTOSA</p>
+              </div>
+              <div>
+                <p>Diverifikasi oleh,</p>
+                <p class="font-bold">Carik Gulurejo</p>
+                <div class="h-16"></div>
+                <p class="font-bold underline">WAHYU WIDAYAT</p>
+              </div>
+              <div>
+                <p id="printTanggalCetak">Gulurejo, -</p>
+                <p class="font-bold">Operator / Palapa</p>
+                <div class="h-16"></div>
+                <p class="font-bold underline">SUMARAH</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- KONTEN TAB 7: ADMIN & PENGATURAN SISTEM                             -->
+      <!-- =================================================================== -->
+      <section id="tabAdmin" class="tab-pane hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
+          <h3 class="text-base font-extrabold text-slate-800">Pengaturan Parameter Kantor & Rakor</h3>
+          <div id="adminConfigGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+          <button onclick="saveAdminConfig()" class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs">
+            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Pengaturan
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+          <h3 class="text-base font-extrabold text-slate-800 mb-1">Manajemen Perangkat & Status Telegram Pamong</h3>
+          <p class="text-xs text-slate-500 mb-4">Reset perangkat jika pamong mengganti HP atau browser baru.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 border-y border-slate-200">
+                  <th class="p-2.5">ID</th>
+                  <th class="p-2.5">Nama & Jabatan</th>
+                  <th class="p-2.5">Bot Telegram</th>
+                  <th class="p-2.5">Perangkat Terikat</th>
+                  <th class="p-2.5 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAdminPamong"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI API SUPABASE EDGE FUNCTION
+    // =========================================================================
+    const API_URL = "https://opabeqmckalrkucsutly.supabase.co/functions/v1/epamong-api";
+
+    let currentUser = null;
+    let sessionToken = null;
+    let systemConfig = {};
+    let pamongMasterList = [];
+    let currentCoords = { lat: null, lng: null, jarak: null };
+    let base64Store = { presensi: null, kinerja: null, surat: null, suratExt: "pdf", undangan: null, undanganExt: "pdf" };
+
+    // =========================================================================
+    // UTILITAS UI & DEVICE FINGERPRINT
+    // =========================================================================
+    function showLoader(text = "Memproses...") {
+      document.getElementById("loaderText").textContent = text;
+      document.getElementById("loader").classList.remove("hidden");
+      document.getElementById("loader").classList.add("flex");
+    }
+    function hideLoader() {
+      document.getElementById("loader").classList.add("hidden");
+      document.getElementById("loader").classList.remove("flex");
+    }
+    function showToast(msg, type = "success") {
+      const box = document.getElementById("toastBox");
+      const icon = document.getElementById("toastIcon");
+      document.getElementById("toastMsg").innerHTML = msg;
+      box.className = "p-4 rounded-xl shadow-xl border text-sm font-medium flex items-start gap-3 bg-white " +
+        (type === "error" ? "border-rose-300 text-rose-800" : "border-emerald-300 text-emerald-900");
+      icon.className = type === "error" ? "fa-solid fa-circle-xmark text-rose-600 mt-0.5 text-lg" : "fa-solid fa-circle-check text-emerald-600 mt-0.5 text-lg";
+      document.getElementById("toast").classList.remove("hidden");
+      setTimeout(() => document.getElementById("toast").classList.add("hidden"), 4200);
+    }
+
+    function getDeviceInfo() {
+      let devId = localStorage.getItem("epamong_device_id");
+      if (!devId) {
+        devId = "DEV_" + crypto.randomUUID();
+        localStorage.setItem("epamong_device_id", devId);
+      }
+      const ua = navigator.userAgent;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+      return {
+        device_id: devId,
+        device_type: isMobile ? "HP" : "PC/LAPTOP",
+        device_label: isMobile ? "Smartphone (" + navigator.platform + ")" : "Komputer/Laptop (" + navigator.platform + ")"
+      };
+    }
+
+    async function apiCall(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(sessionToken ? { "x-session-token": sessionToken } : {})
+        },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function formatIndoDate(isoStr) {
+      if (!isoStr) return "-";
+      const [y, m, d] = isoStr.split("-");
+      return `${d}-${m}-${y}`;
+    }
+
+    // =========================================================================
+    // INISIALISASI & LOGIN
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", async () => {
+      setInterval(() => {
+        const now = new Date();
+        document.getElementById("liveClock").textContent = now.toTimeString().slice(0, 8) + " WIB";
+      }, 1000);
+
+      const savedSession = localStorage.getItem("epamong_v4_session");
+      if (savedSession) {
+        const parsed = JSON.parse(savedSession);
+        currentUser = parsed.user;
+        sessionToken = parsed.session_token;
+        enterApp();
+        return;
+      }
+
+      try {
+        const res = await apiCall({ action: "public_login_list" });
+        if (res.status === "success") {
+          pamongMasterList = res.pamong;
+          const sel = document.getElementById("selectPamongLogin");
+          sel.innerHTML = `<option value="">-- Pilih Nama Anda --</option>` +
+            res.pamong.map(p => `<option value="${p.id_pamong}">${p.id_pamong} - ${p.nama} (${p.jabatan})</option>`).join("");
+        }
+      } catch (e) {
+        showToast("Gagal terhubung ke server Supabase.", "error");
+      }
+    });
+
+    function onSelectPamongLogin() {
+      const id = document.getElementById("selectPamongLogin").value;
+      const p = pamongMasterList.find(x => x.id_pamong === id);
+      if (p) {
+        document.getElementById("loginPreviewNama").textContent = p.nama;
+        document.getElementById("loginPreviewJabatan").textContent = p.jabatan;
+        document.getElementById("loginPreviewWilayah").textContent = p.wilayah;
+        document.getElementById("loginAvatar").src = p.foto_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.nama)}&background=065f46&color=fff`;
+      }
+    }
+
+    function togglePin() {
+      const inp = document.getElementById("inputPinLogin");
+      const ico = document.getElementById("eyeIcon");
+      if (inp.type === "password") { inp.type = "text"; ico.className = "fa-solid fa-eye-slash"; }
+      else { inp.type = "password"; ico.className = "fa-solid fa-eye"; }
+    }
+
+    async function handleLogin() {
+      const id_pamong = document.getElementById("selectPamongLogin").value;
+      const pin = document.getElementById("inputPinLogin").value;
+      if (!id_pamong || !pin) return showToast("Pilih nama pamong dan isi PIN!", "error");
+
+      showLoader("Memverifikasi PIN & Perangkat...");
+      try {
+        const dev = getDeviceInfo();
+        const res = await apiCall({ action: "login", id_pamong, pin, ...dev });
+        hideLoader();
+        if (res.status === "success") {
+          currentUser = res.user;
+          sessionToken = res.session_token;
+          localStorage.setItem("epamong_v4_session", JSON.stringify(res));
+          enterApp();
+        } else {
+          showToast(res.message, "error");
+        }
+      } catch (e) {
+        hideLoader();
+        showToast("Terjadi gangguan jaringan saat login.", "error");
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem("epamong_v4_session");
+      location.reload();
+    }
+
+    async function enterApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+
+      document.getElementById("userName").textContent = currentUser.nama;
+      document.getElementById("userRoleText").textContent = `${currentUser.jabatan} • ${currentUser.wilayah}`;
+      document.getElementById("userAvatar").src = currentUser.foto_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.nama)}&background=059669&color=fff`;
+
+      if (!currentUser.telegram_connected) {
+        document.getElementById("tgWarningBanner").classList.remove("hidden");
+        document.getElementById("tgCmdHint").textContent = `/start ${currentUser.id_pamong}`;
+      }
+
+      // Hak Akses Tab Berdasarkan Role
+      const r = currentUser.role;
+      if (r === "LURAH" || r === "ADMIN") document.getElementById("btn-tabLurah").classList.remove("hidden");
+      if (r === "PALAPA" || r === "LURAH" || r === "ADMIN" || r === "ADMIN_ONLY") document.getElementById("btn-tabRekap").classList.remove("hidden");
+      if (r === "ADMIN" || r === "ADMIN_ONLY") document.getElementById("btn-tabAdmin").classList.remove("hidden");
+
+      showLoader("Memuat data dashboard...");
+      const initRes = await apiCall({ action: "init", id_pamong: currentUser.id_pamong });
+      hideLoader();
+
+      if (initRes.status === "success") {
+        systemConfig = initRes.config;
+        pamongMasterList = initRes.pamong_list;
+        document.getElementById("todayIndoDate").textContent = formatIndoDate(initRes.server_date);
+        document.getElementById("tglLaporan").value = initRes.server_date;
+        document.getElementById("smTanggal").value = initRes.server_date;
+        document.getElementById("undTanggal").value = initRes.server_date;
+        document.getElementById("filterBulanRekap").value = initRes.server_date.slice(0, 7);
+
+        // Status Presensi Hari Ini
+        if (initRes.today_presensi) {
+          const tp = initRes.today_presensi;
+          if (tp.jam_masuk) {
+            document.getElementById("statJamMasuk").textContent = tp.jam_masuk.slice(0, 5) + " WIB";
+            document.getElementById("statBadgeMasuk").textContent = tp.status_masuk;
+            document.getElementById("statBadgeMasuk").className = "inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800";
+          }
+          if (tp.jam_pulang) {
+            document.getElementById("statJamPulang").textContent = tp.jam_pulang.slice(0, 5) + " WIB";
+            document.getElementById("statBadgePulang").textContent = tp.status_pulang;
+            document.getElementById("statBadgePulang").className = "inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800";
+          }
+        }
+
+        // Kunci Presensi Pagi jika ada Dinas Luar / Izin
+        if (initRes.today_dl) {
+          document.getElementById("dlLockAlert").classList.remove("hidden");
+          document.getElementById("dlLockDesc").textContent = `Tercatat pengajuan ${initRes.today_dl.kategori} (${initRes.today_dl.status_approval}): "${initRes.today_dl.uraian}"`;
+          document.getElementById("btnPresensiMasuk").disabled = true;
+          document.getElementById("btnPresensiMasuk").classList.add("opacity-40", "cursor-not-allowed");
+        }
+
+        populatePamongCheckboxes();
+      }
+
+      refreshLocation();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(el => {
+        el.classList.remove("tab-active");
+        el.classList.add("bg-slate-100", "text-slate-600");
+      });
+      document.getElementById(tabId).classList.remove("hidden");
+      const activeBtn = document.getElementById("btn-" + tabId);
+      activeBtn.classList.add("tab-active");
+      activeBtn.classList.remove("bg-slate-100", "text-slate-600");
+
+      if (tabId === "tabSurat") loadSuratMasuk();
+      if (tabId === "tabUndangan") loadUndangan();
+      if (tabId === "tabLurah") loadApprovalLurah();
+      if (tabId === "tabRekap") loadRekapBulanan();
+      if (tabId === "tabAdmin") loadAdminData();
+    }
+
+    // =========================================================================
+    // GPS & KOMPRESI GAMBAR
+    // =========================================================================
+    function hitungJarak(lat1, lon1, lat2, lon2) {
+      const R = 6371e3;
+      const p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
+      const dp = (lat2 - lat1) * Math.PI / 180, dl = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+      return Math.round(R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))));
+    }
+
+    function refreshLocation() {
+      if (!navigator.geolocation) return showToast("Browser tidak mendukung GPS.", "error");
+      document.getElementById("gpsStatusText").textContent = "Mencari titik satelit GPS...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const latKantor = Number(systemConfig.LAT_KANTOR || -7.925);
+          const lngKantor = Number(systemConfig.LNG_KANTOR || 110.225);
+          const maxRad = Number(systemConfig.RADIUS_MAKS_METER || 150);
+          const jarak = hitungJarak(lat, lng, latKantor, lngKantor);
+          currentCoords = { lat, lng, jarak };
+
+          document.getElementById("gpsCoordText").textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+          document.getElementById("gpsDistanceBadge").textContent = `${jarak} m`;
+          if (jarak <= maxRad) {
+            document.getElementById("gpsStatusText").textContent = "✅ Dalam Radius Kantor Kalurahan";
+            document.getElementById("gpsDistanceBadge").className = "px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold";
+          } else {
+            document.getElementById("gpsStatusText").textContent = `⚠️ Di Luar Radius (Maks ${maxRad}m)`;
+            document.getElementById("gpsDistanceBadge").className = "px-2.5 py-1 rounded-lg bg-rose-600 text-white font-extrabold";
+          }
+        },
+        () => {
+          document.getElementById("gpsStatusText").textContent = "❌ Gagal membaca GPS. Aktifkan lokasi!";
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function previewImage(input, imgId, storeKey) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 900;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.78);
+          base64Store[storeKey] = compressed;
+          const prevEl = document.getElementById(imgId);
+          prevEl.src = compressed;
+          prevEl.classList.remove("hidden");
+          if (storeKey === "presensi") document.getElementById("placeholderPresensi").classList.add("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleFileUploadRaw(input, prefix) {
+      const file = input.files[0];
+      if (!file) return;
+      const ext = file.name.split(".").pop().toLowerCase();
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        base64Store[prefix] = e.target.result;
+        base64Store[prefix + "Ext"] = ext;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // SUBMIT PRESENSI & LAPORAN KINERJA
+    // =========================================================================
+    async function submitPresensi(jenis) {
+      if (!currentCoords.lat) return showToast("Tunggu titik GPS terbaca terlebih dahulu!", "error");
+      if (!base64Store.presensi) return showToast("Ambil foto selfie terlebih dahulu!", "error");
+
+      showLoader(`Mengirim Presensi ${jenis}...`);
+      const res = await apiCall({
+        action: "presensi",
+        id_pamong: currentUser.id_pamong,
+        jenis,
+        lat: currentCoords.lat,
+        lng: currentCoords.lng,
+        foto_base64: base64Store.presensi
+      });
+      hideLoader();
+      if (res.status === "success") {
+        showToast(res.message);
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        showToast(res.message, "error");
+      }
+    }
+
+    async function submitLaporan() {
+      const kategori = document.getElementById("katLaporan").value;
+      const tanggal = document.getElementById("tglLaporan").value;
+      const uraian = document.getElementById("uraianLaporan").value.trim();
+      if (!uraian) return showToast("Isi uraian kegiatan/keterangan terlebih dahulu!", "error");
+      if (kategori === "KINERJA" && !base64Store.kinerja) return showToast("Lampirkan foto bukti kegiatan kinerja!", "error");
+
+      showLoader("Mengirim laporan...");
+      const res = await apiCall({
+        action: "submit_laporan",
+        id_pamong: currentUser.id_pamong,
+        tanggal,
+        kategori,
+        uraian,
+        foto_base64: base64Store.kinerja
+      });
+      hideLoader();
+      if (res.status === "success") {
+        showToast(res.message);
+        document.getElementById("uraianLaporan").value = "";
+        document.getElementById("prevKinerja").classList.add("hidden");
+        base64Store.kinerja = null;
+      } else {
+        showToast(res.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // MODUL PERSURATAN & DISPOSISI LURAH
+    // =========================================================================
+    function populatePamongCheckboxes() {
+      const htmlDisp = pamongMasterList.filter(p => p.id_pamong !== "PM01").map(p => `
+        <label class="flex items-center gap-1.5 p-1.5 hover:bg-amber-50 rounded cursor-pointer">
+          <input type="checkbox" name="chkPenerimaDisp" value="${p.id_pamong}" />
+          <span class="truncate"><b>${p.jabatan}</b> (${p.nama.split(" ")[0]})</span>
+        </label>
+      `).join("");
+      document.getElementById("listCheckboxPenerimaDisp").innerHTML = htmlDisp;
+
+      const htmlUnd = pamongMasterList.map(p => `
+        <label class="flex items-center gap-1.5 p-1.5 hover:bg-emerald-50 rounded cursor-pointer">
+          <input type="checkbox" name="chkPesertaUnd" value="${p.id_pamong}" />
+          <span class="truncate"><b>${p.jabatan}</b> (${p.nama.split(" ")[0]})</span>
+        </label>
+      `).join("");
+      document.getElementById("listCheckboxPesertaUnd").innerHTML = htmlUnd;
+    }
+
+    function toggleFormSurat() {
+      document.getElementById("formTambahSurat").classList.toggle("hidden");
+    }
+
+    async function simpanSuratMasuk() {
+      const payload = {
+        action: "tambah_surat_masuk",
+        id_pamong: currentUser.id_pamong,
+        nomor_agenda: document.getElementById("smAgenda").value.trim(),
+        nomor_surat: document.getElementById("smNomor").value.trim(),
+        tanggal_surat: document.getElementById("smTanggal").value,
+        pengirim: document.getElementById("smPengirim").value.trim(),
+        perihal: document.getElementById("smPerihal").value.trim(),
+        sifat: document.getElementById("smSifat").value,
+        file_base64: base64Store.surat,
+        file_ext: base64Store.suratExt
+      };
+      if (!payload.nomor_agenda || !payload.pengirim || !payload.perihal || !payload.file_base64) {
+        return showToast("Lengkapi seluruh data surat & unggah file scan surat!", "error");
+      }
+      showLoader("Mengunggah surat & mengirim notif Telegram Lurah...");
+      const res = await apiCall(payload);
+      hideLoader();
+      if (res.status === "success") {
+        showToast("Surat masuk terdaftar & notif terkirim ke Lurah!");
+        toggleFormSurat();
+        loadSuratMasuk();
+      } else {
+        showToast(res.message, "error");
+      }
+    }
+
+    async function loadSuratMasuk() {
+      const res = await apiCall({ action: "list_surat_masuk" });
+      const box = document.getElementById("listSuratContainer");
+      if (res.status !== "success" || !res.data.length) {
+        box.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-xs text-slate-400 border">Belum ada data surat masuk.</div>`;
+        return;
+      }
+
+      box.innerHTML = res.data.map(s => {
+        const badgeColor = s.status_disposisi === "SELESAI" ? "bg-emerald-100 text-emerald-800" :
+          s.status_disposisi === "TERDISPOSISI" ? "bg-sky-100 text-sky-800" : "bg-amber-100 text-amber-800";
+        const isLurah = currentUser.role === "LURAH" || currentUser.role === "ADMIN";
+        const myDisp = (s.disposisi_penerima || []).find(d => d.id_pamong === currentUser.id_pamong);
+
+        const penerimaTags = (s.disposisi_penerima || []).map(d =>
+          `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 border text-[10px] font-semibold mr-1 mb-1">
+            ${d.master_pamong?.jabatan || d.id_pamong} ${d.laporan_tindak_lanjut ? "✅" : "⏳"}
+          </span>`
+        ).join("");
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 space-y-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-white mr-1.5">${s.nomor_agenda}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor}">${s.status_disposisi}</span>
+                <h4 class="font-extrabold text-sm text-slate-800 mt-1.5">${s.perihal}</h4>
+                <p class="text-xs text-slate-500">Dari: <b>${s.pengirim}</b> • Tgl Surat: ${formatIndoDate(s.tanggal_surat)}</p>
+              </div>
+              ${s.file_signed_url ? `<a href="${s.file_signed_url}" target="_blank" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-file-lines text-rose-600"></i> Lihat Surat</a>` : ""}
+            </div>
+
+            ${s.catatan_lurah ? `
+              <div class="p-3 bg-amber-50/80 border border-amber-200 rounded-xl text-xs space-y-1">
+                <p class="font-bold text-amber-900">Arahan Lurah: <span class="font-normal italic">"${s.catatan_lurah}"</span></p>
+                <p class="text-[11px] text-amber-800">Instruksi: <b>${(s.instruksi_disposisi || []).join(", ")}</b></p>
+                <div class="pt-1">${penerimaTags}</div>
+              </div>
+            ` : ""}
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              ${isLurah ? `<button onclick="bukaDisposisiLurah('${s.id_surat}', '${s.nomor_agenda} - ${s.perihal.replace(/'/g, "")}')" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-share-nodes mr-1"></i> Disposisi Lurah</button>` : "<div></div>"}
+              ${myDisp ? `<button onclick="laporTindakLanjut('${s.id_surat}')" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-check-double mr-1"></i> Lapor Tindak Lanjut</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function bukaDisposisiLurah(idSurat, judul) {
+      document.getElementById("dispIdSurat").value = idSurat;
+      document.getElementById("dispJudulSurat").textContent = judul;
+      document.getElementById("panelDisposisiLurah").classList.remove("hidden");
+      document.getElementById("panelDisposisiLurah").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function kirimDisposisiLurah() {
+      const id_surat = document.getElementById("dispIdSurat").value;
+      const catatan_lurah = document.getElementById("dispCatatanLurah").value.trim();
+      const instruksi_disposisi = Array.from(document.querySelectorAll("input[name='chkInstruksi']:checked")).map(x => x.value);
+      const penerima_ids = Array.from(document.querySelectorAll("input[name='chkPenerimaDisp']:checked")).map(x => x.value);
+
+      if (!penerima_ids.length) return showToast("Pilih minimal 1 pamong penerima disposisi!", "error");
+      showLoader("Meneruskan disposisi & mengirim notif Telegram...");
+      const res = await apiCall({ action: "simpan_disposisi_lurah", id_surat, catatan_lurah, instruksi_disposisi, penerima_ids });
+      hideLoader();
+      if (res.status === "success") {
+        showToast(res.message);
+        document.getElementById("panelDisposisiLurah").classList.add("hidden");
+        loadSuratMasuk();
+      } else {
+        showToast(res.message, "error");
+      }
+    }
+
+    async function laporTindakLanjut(idSurat) {
+      const lap = prompt("Tuliskan laporan singkat hasil tindak lanjut disposisi:");
+      if (!lap) return;
+      showLoader("Menyimpan laporan tindak lanjut...");
+      const res = await apiCall({ action: "tindak_lanjut_disposisi", id_surat: idSurat, id_pamong: currentUser.id_pamong, laporan_tindak_lanjut: lap });
+      hideLoader();
+      if (res.status === "success") {
+        showToast(res.message);
+        loadSuratMasuk();
+      }
+    }
+
+    // =========================================================================
+    // MODUL UNDANGAN & RSVP
+    // =========================================================================
+    function toggleFormUndangan() {
+      document.getElementById("formBuatUndangan").classList.toggle("hidden");
+    }
+
+    function pilihSemuaPesertaUndangan() {
+      document.querySelectorAll("input[name='chkPesertaUnd']").forEach(el => el.checked = true);
+    }
+
+    async function simpanUndangan() {
+      const peserta_ids = Array.from(document.querySelectorAll("input[name='chkPesertaUnd']:checked")).map(x => x.value);
+      const payload = {
+        action: "buat_undangan",
+        id_pamong: currentUser.id_pamong,
+        nomor_undangan: document.getElementById("undNomor").value.trim(),
+        penyelenggara: document.getElementById("undPenyelenggara").value.trim(),
+        judul_acara: document.getElementById("undJudul").value.trim(),
+        tanggal_acara: document.getElementById("undTanggal").value,
+        waktu_mulai: document.getElementById("undWaktu").value,
+        lokasi_acara: document.getElementById("undLokasi").value.trim(),
+        peserta_ids,
+        file_base64: base64Store.undangan,
+        file_ext: base64Store.undanganExt
+      };
+      if (!payload.judul_acara || !peserta_ids.length) return showToast("Isi judul acara & pilih peserta undangan!", "error");
+      showLoader("Menyebarkan undangan & mengirim Telegram...");
+      const res = await apiCall(payload);
+      hideLoader();
+      if (res.status === "success") {
+        showToast("Undangan tersebar ke Telegram seluruh peserta!");
+        toggleFormUndangan();
+        loadUndangan();
+      } else {
+        showToast(res.message, "error");
+      }
+    }
+
+    async function loadUndangan() {
+      const res = await apiCall({ action: "list_undangan" });
+      const box = document.getElementById("listUndanganContainer");
+      if (res.status !== "success" || !res.data.length) {
+        box.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-xs text-slate-400 border">Belum ada agenda undangan.</div>`;
+        return;
+      }
+
+      box.innerHTML = res.data.map(u => {
+        const myRsvp = (u.undangan_rsvp || []).find(r => r.id_pamong === currentUser.id_pamong);
+        const hadirCount = (u.undangan_rsvp || []).filter(r => r.status_hadir === "HADIR").length;
+        const totalPeserta = (u.undangan_rsvp || []).length;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 space-y-3">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">${formatIndoDate(u.tanggal_acara)} • ${u.waktu_mulai.slice(0,5)} WIB</span>
+                <h4 class="font-extrabold text-sm text-slate-800 mt-1">${u.judul_acara}</h4>
+                <p class="text-xs text-slate-500"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${u.lokasi_acara} • Hadir: <b>${hadirCount}/${totalPeserta}</b></p>
+              </div>
+              ${u.file_signed_url ? `<a href="${u.file_signed_url}" target="_blank" class="px-3 py-1.5 bg-slate-100 rounded-xl text-xs font-bold text-slate-700"><i class="fa-solid fa-file-pdf text-rose-600 mr-1"></i>File</a>` : ""}
+            </div>
+
+            ${myRsvp ? `
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-700">Status Anda: <span class="text-emerald-700">${myRsvp.status_hadir}</span></span>
+                <div class="flex gap-1.5">
+                  <button onclick="kirimRsvp('${u.id_undangan}', 'HADIR')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-[11px] font-bold">✅ Hadir</button>
+                  <button onclick="kirimRsvp('${u.id_undangan}', 'DIWAKILKAN')" class="px-3 py-1.5 bg-amber-500 text-white rounded-lg text-[11px] font-bold">👤 Diwakilkan</button>
+                  <button onclick="kirimRsvp('${u.id_undangan}', 'TIDAK_HADIR')" class="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-[11px] font-bold">❌ Berhalangan</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function kirimRsvp(id_undangan, status_hadir) {
+      let nama_perwakilan = null;
+      if (status_hadir === "DIWAKILKAN") {
+        nama_perwakilan = prompt("Masukkan nama perwakilan yang menghadiri:");
+        if (!nama_perwakilan) return;
+      }
+      showLoader("Menyimpan konfirmasi kehadiran...");
+      const res = await apiCall({ action: "konfirmasi_rsvp", id_undangan, id_pamong: currentUser.id_pamong, status_hadir, nama_perwakilan });
+      hideLoader();
+      if (res.status === "success") {
+        showToast(res.message);
+        loadUndangan();
+      }
+    }
+
+    // =========================================================================
+    // APPROVAL LURAH, REKAP BULANAN & ADMIN
+    // =========================================================================
+    async function loadApprovalLurah() {
+      const res = await apiCall({ action: "list_approval" });
+      const box = document.getElementById("listApprovalContainer");
+      if (res.status !== "success" || !res.items.length) {
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Tidak ada data pengajuan.</p>`;
+        return;
+      }
+      box.innerHTML = res.items.map(it => `
+        <div class="p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+          <div class="space-y-1">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800">${it.kategori}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${it.status_approval === 'APPROVED' ? 'bg-emerald-100 text-emerald-800' : it.status_approval === 'REJECTED' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">${it.status_approval}</span>
+            <p class="font-bold text-xs text-slate-800">${it.master_pamong?.nama} (${it.master_pamong?.jabatan}) • ${formatIndoDate(it.tanggal)}</p>
+            <p class="text-xs text-slate-600">${it.uraian}</p>
+            ${it.bukti_signed_url ? `<a href="${it.bukti_signed_url}" target="_blank" class="inline-block text-[11px] font-bold text-emerald-700 underline">Lihat Bukti Lampiran</a>` : ""}
+          </div>
+          ${it.status_approval === "PENDING" ? `
+            <div class="flex gap-2">
+              <button onclick="prosesAccLurah('${it.id_laporan}', 'APPROVED')" class="px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold">✅ Setujui</button>
+              <button onclick="prosesAccLurah('${it.id_laporan}', 'REJECTED')" class="px-3.5 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold">❌ Tolak</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    async function prosesAccLurah(id_laporan, status_approval) {
+      showLoader("Memproses keputusan...");
+      const res = await apiCall({ action: "approve_izin", id_laporan, status_approval });
+      hideLoader();
+      if (res.status === "success") {
+        showToast(res.message);
+        loadApprovalLurah();
+      }
+    }
+
+    async function loadRekapBulanan() {
+      const bulan = document.getElementById("filterBulanRekap").value;
+      showLoader("Menghitung capaian tukin...");
+      const res = await apiCall({ action: "rekap_bulanan", bulan });
+      hideLoader();
+      if (res.status !== "success") return;
+
+      document.getElementById("printSubTitle").textContent = `Periode Bulan: ${bulan} • Target ${res.config.TARGET_HARI_KERJA || 20} Hari Kerja & ${res.config.TARGET_FOTO_KINERJA || 30} Kinerja`;
+      const now = new Date();
+      document.getElementById("printTanggalCetak").textContent = `Gulurejo, ${String(now.getDate()).padStart(2,"0")}-${String(now.getMonth()+1).padStart(2,"0")}-${now.getFullYear()}`;
+
+      document.getElementById("tbodyRekap").innerHTML = res.rekap.map((r, i) => `
+        <tr class="border-b border-slate-200 hover:bg-slate-50">
+          <td class="p-2 border border-slate-300 text-center">${i + 1}</td>
+          <td class="p-2 border border-slate-300 font-bold">${r.nama}</td>
+          <td class="p-2 border border-slate-300">${r.jabatan}</td>
+          <td class="p-2 border border-slate-300 text-center">${r.hadir_masuk}</td>
+          <td class="p-2 border border-slate-300 text-center">${r.hadir_pulang}</td>
+          <td class="p-2 border border-slate-300 text-center">${r.dinas_luar}</td>
+          <td class="p-2 border border-slate-300 text-center">${r.foto_kinerja}</td>
+          <td class="p-2 border border-slate-300 text-center font-extrabold text-emerald-700">${r.persen_tukin}%</td>
+          <td class="p-2 border border-slate-300 text-right font-bold">Rp ${r.nominal_tukin.toLocaleString("id-ID")}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadAdminData() {
+      const res = await apiCall({ action: "admin_data" });
+      if (res.status !== "success") return;
+
+      document.getElementById("adminConfigGrid").innerHTML = Object.entries(res.config).map(([k, v]) => `
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">${k}</label>
+          <input type="text" data-cfg-key="${k}" value="${v}" class="cfg-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+        </div>
+      `).join("");
+
+      document.getElementById("tbodyAdminPamong").innerHTML = res.pamongs.map(p => {
+        const devs = Array.isArray(p.bound_devices) ? p.bound_devices : [];
+        return `
+          <tr class="border-b border-slate-200">
+            <td class="p-2.5 font-mono font-bold">${p.id_pamong}</td>
+            <td class="p-2.5"><b>${p.nama}</b><br/><span class="text-[11px] text-slate-500">${p.jabatan} (${p.role})</span></td>
+            <td class="p-2.5">${p.telegram_chat_id ? `<span class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded font-bold">Terhubung</span>` : `<span class="text-slate-400">Belum</span>`}</td>
+            <td class="p-2.5 text-[11px]">${devs.length ? devs.map(d => d.type).join(", ") : "Kosong"}</td>
+            <td class="p-2.5 text-center">
+              <button onclick="resetDevicePamong('${p.id_pamong}')" class="px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg font-bold hover:bg-rose-100">Reset HP</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function saveAdminConfig() {
+      const config = {};
+      document.querySelectorAll(".cfg-input").forEach(el => config[el.dataset.cfgKey] = el.value);
+      showLoader("Menyimpan konfigurasi...");
+      const res = await apiCall({ action: "save_config", config });
+      hideLoader();
+      if (res.status === "success") showToast(res.message);
+    }
+
+    async function resetDevicePamong(target_id) {
+      if (!confirm(`Reset ikatan perangkat untuk ${target_id}?`)) return;
+      showLoader("Mereset perangkat...");
+      const res = await apiCall({ action: "reset_device", target_id });
+      hideLoader();
+      if (res.status === "success") {
+        showToast(res.message);
+        loadAdminData();
+      }
+    }
+  </script>
+</body>
+</html>
