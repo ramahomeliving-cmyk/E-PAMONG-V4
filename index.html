@@ -273,12 +273,24 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* TOAST NOTIFIKASI SIMPLE */
+    .toast-box {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      width: calc(100% - 32px); max-width: 440px; z-index: 100;
+      background: #ffffff; color: #0f172a; padding: 12px 15px; border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18); border-left: 5px solid #16a34a;
+      font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 10px;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease;
+    }
+    .toast-box.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    .toast-box.err { border-left-color: #dc2626; color: #991b1b; }
+
     /* AREA CETAK A4 (KHUSUS ADMIN) */
     #printArea { display: none; }
     @media print {
       @page { size: A4 portrait; margin: 14mm 15mm; }
       body { background: #fff; padding: 0; }
-      #appShell, #loginScreen, .modal-backdrop, .loader-overlay { display: none !important; }
+      #appShell, #loginScreen, .modal-backdrop, .loader-overlay, .toast-box { display: none !important; }
       #printArea { display: block !important; color: #000; font-family: 'Times New Roman', serif; font-size: 11pt; }
       .p-header { text-align: center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 12px; }
       .p-header h2 { font-size: 13pt; margin: 0; text-transform: uppercase; }
@@ -304,6 +316,12 @@
 <div id="loader" class="loader-overlay hidden">
   <div class="spinner"></div>
   <div id="loaderText" style="font-size:13px;font-weight:700;color:#0f5132;">Memuat sistem...</div>
+</div>
+
+<!-- TOAST NOTIFICATION SIMPLE -->
+<div id="toastBox" class="toast-box">
+  <span id="toastIcon" style="font-size:16px;">✅</span>
+  <span id="toastText" style="flex:1;line-height:1.35;">Berhasil!</span>
 </div>
 
 <!-- 1. LAYAR LOGIN SEKALI JALAN (DENGAN PREVIEW FOTO PAMONG) -->
@@ -869,6 +887,28 @@
     document.getElementById("loader").classList.add("hidden");
   }
 
+  let toastTimer = null;
+  function showToast(msg, isError = false) {
+    const box = document.getElementById("toastBox");
+    const icon = document.getElementById("toastIcon");
+    const text = document.getElementById("toastText");
+    if (!box) return;
+
+    const autoErr = isError || /gagal|ditolak|tidak|salah|belum|wajib|⚠️|❌/i.test(msg);
+    box.className = "toast-box show" + (autoErr ? " err" : "");
+    icon.innerText = autoErr ? "⚠️" : "✅";
+    text.innerText = msg.replace(/^[⚠️✅❌]\s*/, "");
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      box.classList.remove("show");
+    }, 3500);
+  }
+
+  window.alert = function(msg) {
+    showToast(String(msg));
+  };
+
   function jalankanJam() {
     setInterval(() => {
       const now = new Date();
@@ -1168,7 +1208,7 @@
         document.getElementById("previewFotoKinerja").style.display = "none";
         document.getElementById("camPlaceholderKin").classList.remove("hidden");
         document.getElementById("btnGantiFotoKin").classList.add("hidden");
-        return alert("⚠️ Gambar ini sudah pernah Anda unggah sebelumnya!\n\nSilakan pilih foto lain atau ambil foto baru menggunakan kamera.");
+        return alert("⚠️ Gambar ini sudah pernah Anda unggah sebelumnya! Silakan pilih foto lain.");
       }
       hashFotoKinerjaAktif = fileHash;
     }
@@ -1333,7 +1373,7 @@
       });
       hideLoader();
       if (json.status === "success") {
-        alert(json.message);
+        showToast(json.message);
         tutupModalPresensi();
         tampilkanDashboard();
       } else {
@@ -1363,7 +1403,7 @@
         foto_base64: base64Kinerja
       });
       hideLoader();
-      alert(json.message);
+      showToast(json.message, json.status !== "success");
       if (json.status === "success") {
         if (hashFotoKinerjaAktif) simpanHashLokal(hashFotoKinerjaAktif);
         base64Kinerja = "";
@@ -1432,7 +1472,7 @@
     const res = await postApi(payload);
     hideLoader();
     if (res.status === "success") {
-      alert("Surat masuk berhasil disimpan & notif terkirim ke Lurah!");
+      showToast("Surat masuk berhasil disimpan & notif terkirim ke Lurah!");
       toggleBox("formInputSurat");
       muatSuratMasuk();
     } else {
@@ -1500,7 +1540,7 @@
     showLoader("Meneruskan disposisi & mengirim Telegram...");
     const res = await postApi({ action: "simpan_disposisi_lurah", id_surat, catatan_lurah, instruksi_disposisi, penerima_ids });
     hideLoader();
-    alert(res.message);
+    showToast(res.message, res.status !== "success");
     if (res.status === "success") {
       document.getElementById("boxDisposisiLurah").classList.add("hidden");
       muatSuratMasuk();
@@ -1513,7 +1553,7 @@
     showLoader("Menyimpan tindak lanjut...");
     const res = await postApi({ action: "tindak_lanjut_disposisi", id_surat: idSurat, id_pamong: currentUser.id_pamong, laporan_tindak_lanjut: lap });
     hideLoader();
-    alert(res.message);
+    showToast(res.message, res.status !== "success");
     if (res.status === "success") muatSuratMasuk();
   }
 
@@ -1542,7 +1582,7 @@
     const res = await postApi(payload);
     hideLoader();
     if (res.status === "success") {
-      alert("Undangan berhasil disebarkan ke Telegram peserta!");
+      showToast("Undangan berhasil disebarkan ke Telegram peserta!");
       toggleBox("formInputUndangan");
       muatUndangan();
     } else {
@@ -1597,7 +1637,7 @@
     showLoader("Menyimpan konfirmasi kehadiran...");
     const res = await postApi({ action: "konfirmasi_rsvp", id_undangan, id_pamong: currentUser.id_pamong, status_hadir, nama_perwakilan });
     hideLoader();
-    alert(res.message);
+    showToast(res.message, res.status !== "success");
     if (res.status === "success") muatUndangan();
   }
 
@@ -1605,10 +1645,7 @@
   async function muatPantauanTim() {
     showLoader("Memuat pantauan tim...");
     try {
-      const [listRes, initRes] = await Promise.all([
-        postApi({ action: "public_login_list" }),
-        postApi({ action: "init", id_pamong: currentUser.id_pamong })
-      ]);
+      const listRes = await postApi({ action: "public_login_list" });
       const pamongs = listRes.pamong || [];
       document.getElementById("listPantauanHadir").innerHTML = pamongs.map(p => {
         const inisial = (p.nama || "EG").split(" ").map(w => w[0]).slice(0, 2).join("");
@@ -1716,7 +1753,7 @@
     showLoader("Memproses persetujuan...");
     const res = await postApi({ action: "approve_izin", id_laporan, status_approval });
     hideLoader();
-    alert(res.message);
+    showToast(res.message, res.status !== "success");
     if (res.status === "success") muatApprovalLurah();
   }
 
@@ -1882,7 +1919,7 @@
     showLoader("Mereset perangkat...");
     const res = await postApi({ action: "reset_device", target_id });
     hideLoader();
-    alert(res.message);
+    showToast(res.message, res.status !== "success");
     if (res.status === "success") muatPerangkatAdmin();
   }
 
@@ -1895,7 +1932,7 @@
     showLoader("Menyimpan pengaturan...");
     try {
       const json = await postApi({ action: "save_config", config });
-      alert(json.message);
+      showToast(json.message, json.status !== "success");
       if (json.status === "success") {
         sysConfig.RADIUS_MAKS_METER = config.RADIUS_MAKS_METER;
         updateStatusJarakHeader();
