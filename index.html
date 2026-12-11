@@ -574,7 +574,7 @@
         <div class="card">
           <div class="card-title">
             <span>Agenda Surat Masuk & Disposisi</span>
-            <button class="btn btn-primary btn-sm" onclick="toggleBox('formInputSurat')">+ Input Surat</button>
+            <button id="btnTambahSuratMasuk" class="btn btn-primary btn-sm hidden" onclick="toggleBox('formInputSurat')">+ Input Surat</button>
           </div>
 
           <div id="formInputSurat" class="hidden" style="background:#f8fafc;padding:12px;border-radius:14px;border:1px solid var(--border);margin-bottom:12px;">
@@ -653,7 +653,7 @@
         <div class="card">
           <div class="card-title">
             <span>Agenda Undangan & Kehadiran</span>
-            <button class="btn btn-primary btn-sm" onclick="toggleBox('formInputUndangan')">+ Buat Undangan</button>
+            <button id="btnBuatUndangan" class="btn btn-primary btn-sm hidden" onclick="toggleBox('formInputUndangan')">+ Buat Undangan</button>
           </div>
 
           <div id="formInputUndangan" class="hidden" style="background:#f8fafc;padding:12px;border-radius:14px;border:1px solid var(--border);margin-bottom:12px;">
@@ -1221,6 +1221,15 @@
       document.getElementById("waWarningBanner").classList.remove("hidden");
     } else {
       document.getElementById("waWarningBanner").classList.add("hidden");
+    }
+
+    // Tampilkan tombol Input Surat & Buat Undangan HANYA untuk PALAPA & ADMIN
+    if (r === "PALAPA" || r === "ADMIN" || r === "ADMIN_ONLY") {
+      document.getElementById("btnTambahSuratMasuk").classList.remove("hidden");
+      document.getElementById("btnBuatUndangan").classList.remove("hidden");
+    } else {
+      document.getElementById("btnTambahSuratMasuk").classList.add("hidden");
+      document.getElementById("btnBuatUndangan").classList.add("hidden");
     }
 
     if (r === "ADMIN" || r === "ADMIN_ONLY" || r === "LURAH" || r === "PALAPA") {
