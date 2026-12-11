@@ -1,5 +1,5 @@
-const CACHE_NAME = "epamong-v4.5-shell";
-const ASSETS = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "epamong-v4.5-icon3";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-epamong.png"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
