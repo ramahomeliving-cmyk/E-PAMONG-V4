@@ -92,7 +92,7 @@
     .dot.ok { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
     .dot.err { background: #f87171; }
 
-    /* BANNER WHATSAPP & PWA DI HEADER */
+    /* BANNER WHATSAPP DI HEADER */
     .wa-banner {
       margin-top: 11px; padding: 9px 12px; border-radius: 13px;
       background: rgba(22, 163, 74, 0.34); border: 1px solid rgba(134, 239, 172, 0.5);
@@ -553,7 +553,7 @@
           <select id="kinKategori">
             <option value="KINERJA">📌 Kinerja Harian / Pelayanan Lapangan</option>
             <option value="DINAS_LUAR">🚗 Dinas Luar (ACC Lurah)</option>
-            <option value="IZIN">📝 Izin / Sakit (ACC Lurah)</option>
+            <option value="IZIN">📝 Izin / Sakit (Pemberitahuan)</option>
           </select>
         </div>
         <div class="form-group">
@@ -804,7 +804,7 @@
     <!-- TAB 6: PANEL ADMIN / LURAH / PALAPA -->
     <section id="tabAdmin" class="tab-pane">
       <div id="cardApprovalLurah" class="card hidden">
-        <div class="card-title"><span>Persetujuan Dinas Luar, Izin & Sakit</span></div>
+        <div class="card-title"><span>Persetujuan Dinas Luar (Lurah)</span></div>
         <div id="listApprovalLurah">
           <p style="font-size:12px;color:var(--muted);text-align:center;">Memuat daftar pengajuan...</p>
         </div>
@@ -1435,33 +1435,23 @@
 
         const p = initJson.today_presensi;
         const dl = initJson.today_dl;
-        const statusKhusus = ["DINAS_LUAR", "IZIN", "SAKIT"];
 
-        const isIzinAcc =
-          (dl && dl.status_approval === "APPROVED") ||
-          (p && statusKhusus.includes(p.status_masuk));
+        // Hanya DINAS_LUAR yang otomatis menggantikan presensi masuk setelah di-ACC Lurah
+        const isDinasLuarAcc =
+          (dl && dl.kategori === "DINAS_LUAR" && dl.status_approval === "APPROVED") ||
+          (p && p.status_masuk === "DINAS_LUAR");
 
-        if (isIzinAcc) {
-          const katRaw = dl?.kategori || p?.status_masuk || "";
-          const labelUtama = katRaw === "DINAS_LUAR" ? "DINAS LUAR" : "IZIN / SAKIT";
+        if (isDinasLuarAcc) {
           const jamTampil = p?.jam_masuk
             ? p.jam_masuk.slice(0, 5)
             : (dl?.created_at ? new Date(new Date(dl.created_at).getTime() + 7 * 3600 * 1000).toISOString().slice(11, 16) : "07:30");
 
           elJamMasuk.innerText = jamTampil;
-          elStatMasuk.innerText = `${labelUtama} • ACC Lurah`;
+          elStatMasuk.innerText = "DINAS LUAR • ACC Lurah";
           elStatMasuk.style.color = "#16a34a";
 
           btnMasuk.disabled = true;
           btnMasuk.style.opacity = "0.45";
-
-          if (katRaw === "IZIN" || katRaw === "SAKIT") {
-            elJamPulang.innerText = sysConfig.JAM_PULANG_MIN || "15:30";
-            elStatPulang.innerText = `${labelUtama} • ACC Lurah`;
-            elStatPulang.style.color = "#16a34a";
-            btnPulang.disabled = true;
-            btnPulang.style.opacity = "0.45";
-          }
         } else {
           if (p && p.jam_masuk) {
             elJamMasuk.innerText = p.jam_masuk.slice(0, 5);
@@ -1470,7 +1460,7 @@
             btnMasuk.disabled = true;
             btnMasuk.style.opacity = "0.5";
           }
-          if (dl) {
+          if (dl && dl.kategori === "DINAS_LUAR") {
             btnMasuk.disabled = true;
             btnMasuk.style.opacity = "0.45";
           }
@@ -1487,17 +1477,25 @@
         const listEl = document.getElementById("listKinerjaHariIni");
         const myKinerja = initJson.today_kinerja || [];
         if (myKinerja.length > 0) {
-          listEl.innerHTML = myKinerja.map(item => `
-            <div class="list-item">
-              <img src="${item.foto_url}" class="thumb" onclick="window.open('${item.foto_url}', '_blank')" onerror="this.style.display='none'" />
-              <div style="flex:1;">
-                <span class="badge bg-blue">${item.kategori === 'IZIN' || item.kategori === 'SAKIT' ? 'IZIN / SAKIT' : item.kategori.replace("_", " ")}</span>
-                <span class="badge ${item.status_approval === 'APPROVED' ? 'bg-green' : item.status_approval === 'REJECTED' ? 'bg-red' : 'bg-amber'}">${item.status_approval === 'APPROVED' && item.kategori !== 'KINERJA' ? 'ACC Lurah' : item.status_approval}</span>
-                <span style="font-size:11px;color:var(--muted);margin-left:6px;">${item.waktu || ""}</span>
-                <div style="font-size:13px;font-weight:600;margin-top:4px;">${item.uraian}</div>
+          listEl.innerHTML = myKinerja.map(item => {
+            const isIzinSakit = item.kategori === "IZIN" || item.kategori === "SAKIT";
+            const labelKat = isIzinSakit ? "IZIN / SAKIT" : item.kategori.replace("_", " ");
+            const badgeStatus = isIzinSakit
+              ? `<span class="badge bg-gray">Tercatat</span>`
+              : `<span class="badge ${item.status_approval === 'APPROVED' ? 'bg-green' : item.status_approval === 'REJECTED' ? 'bg-red' : 'bg-amber'}">${item.status_approval === 'APPROVED' && item.kategori === 'DINAS_LUAR' ? 'ACC Lurah' : item.status_approval}</span>`;
+
+            return `
+              <div class="list-item">
+                <img src="${item.foto_url}" class="thumb" onclick="window.open('${item.foto_url}', '_blank')" onerror="this.style.display='none'" />
+                <div style="flex:1;">
+                  <span class="badge bg-blue">${labelKat}</span>
+                  ${badgeStatus}
+                  <span style="font-size:11px;color:var(--muted);margin-left:6px;">${item.waktu || ""}</span>
+                  <div style="font-size:13px;font-weight:600;margin-top:4px;">${item.uraian}</div>
+                </div>
               </div>
-            </div>
-          `).join("");
+            `;
+          }).join("");
         } else {
           listEl.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;">Belum ada laporan kegiatan hari ini.</p>';
         }
@@ -1508,8 +1506,9 @@
       if (rekapJson.status === "success" && r !== "ADMIN_ONLY") {
         const myRec = (rekapJson.rekap || []).find(x => x.id_pamong === currentUser.id_pamong);
         if (myRec) {
-          const totalMsk = myRec.hadir_masuk + myRec.dinas_luar + (myRec.izin_sakit || 0);
-          const totalPlg = myRec.hadir_pulang + (myRec.izin_sakit || 0);
+          // Hanya hadir masuk + Dinas Luar ACC; Izin & Sakit tidak masuk hitungan presensi/tukin
+          const totalMsk = myRec.hadir_masuk + myRec.dinas_luar;
+          const totalPlg = myRec.hadir_pulang;
           document.getElementById("berandaProgressCard").classList.remove("hidden");
           document.getElementById("berandaPersenText").innerText = `${myRec.persen_tukin}%`;
           document.getElementById("berandaProgressFill").style.width = `${Math.min(100, myRec.persen_tukin)}%`;
@@ -2074,9 +2073,9 @@
           hadir_masuk: 0, hadir_pulang: 0, dinas_luar: 0, izin_sakit: 0, foto_kinerja: 0, persen_tukin: 0, nominal_tukin: 0
         };
 
-        const izinSakit = r.izin_sakit || 0;
-        const masukSah = r.hadir_masuk + r.dinas_luar + izinSakit;
-        const pulangSah = r.hadir_pulang + izinSakit;
+        // IZIN & SAKIT tidak dimasukkan ke hitungan presensi masuk/pulang maupun tukin
+        const masukSah = r.hadir_masuk + r.dinas_luar;
+        const pulangSah = r.hadir_pulang;
         const skorMasuk = Math.min(25, Math.round((masukSah / targetHari) * 25 * 100) / 100);
         const skorPulang = Math.min(25, Math.round((pulangSah / targetHari) * 25 * 100) / 100);
         const skorPres = Math.round((skorMasuk + skorPulang) * 100) / 100;
@@ -2090,7 +2089,6 @@
 
         const extra = [];
         if (r.dinas_luar > 0) extra.push(`${r.dinas_luar} DL`);
-        if (izinSakit > 0) extra.push(`${izinSakit} Izin/Sakit`);
         document.getElementById("rkKetPres").innerText = `Masuk ${skorMasuk}% + Pulang ${skorPulang}%` + (extra.length ? ` (+${extra.join(", ")})` : "");
 
         document.getElementById("rkFoto").innerText = `${r.foto_kinerja} / ${targetFoto} foto`;
@@ -2122,7 +2120,7 @@
     const res = await postApi({ action: "list_approval" });
     const box = document.getElementById("listApprovalLurah");
     if (res.status !== "success" || !res.items.length) {
-      box.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;">Tidak ada data pengajuan.</p>';
+      box.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;">Tidak ada pengajuan Dinas Luar.</p>';
       updateBadgePendingLurah(0);
       return;
     }
@@ -2133,7 +2131,7 @@
       <div class="list-item" style="justify-content:space-between;align-items:center;">
         ${it.bukti_signed_url ? `<img src="${it.bukti_signed_url}" class="thumb" onclick="window.open('${it.bukti_signed_url}', '_blank')" onerror="this.style.display='none'" />` : ""}
         <div style="flex:1;">
-          <span class="badge bg-blue">${it.kategori === 'IZIN' || it.kategori === 'SAKIT' ? 'IZIN / SAKIT' : it.kategori.replace("_", " ")}</span>
+          <span class="badge bg-blue">DINAS LUAR</span>
           <span class="badge ${it.status_approval === 'APPROVED' ? 'bg-green' : it.status_approval === 'REJECTED' ? 'bg-red' : 'bg-amber'}">${it.status_approval === 'APPROVED' ? 'ACC Lurah' : it.status_approval}</span>
           <div style="font-size:12px;font-weight:700;margin-top:3px;">${it.master_pamong?.nama} (${formatTanggalIndo(it.tanggal)})</div>
           <div style="font-size:11px;color:var(--muted);">${it.uraian}</div>
@@ -2176,8 +2174,8 @@
 
         window._adminRekapCache = (json.rekap || []).map(item => {
           const izinSakit = item.izin_sakit || 0;
-          const masukSah = item.hadir_masuk + item.dinas_luar + izinSakit;
-          const pulangSah = item.hadir_pulang + izinSakit;
+          const masukSah = item.hadir_masuk + item.dinas_luar;
+          const pulangSah = item.hadir_pulang;
           const skorMasuk = Math.min(25, Math.round((masukSah / targetHari) * 25 * 100) / 100);
           const skorPulang = Math.min(25, Math.round((pulangSah / targetHari) * 25 * 100) / 100);
           const skorPres = Math.round((skorMasuk + skorPulang) * 100) / 100;
@@ -2250,7 +2248,6 @@
     const periodeLabel = formatBulanIndonesia(list[0].bulan);
     const liburList = window._adminHariLiburCache || [];
 
-    // Ubah orientasi cetak ke A4 Landscape sementara
     document.getElementById("dynamicPrintOrientation").innerHTML = `@page { size: A4 landscape; margin: 10mm 12mm; }`;
 
     let totalPagu = 0;
@@ -2372,24 +2369,18 @@
       });
     });
 
+    // Hanya DINAS_LUAR (ACC) yang digabung ke tabel presensi harian; IZIN & SAKIT tidak masuk presensi
     (d.kinerja || []).forEach(k => {
       const kat = String(k.kategori || "").toUpperCase();
-      if (["DINAS_LUAR", "IZIN", "SAKIT"].includes(kat) && k.status_approval === "APPROVED") {
-        const labelKat = kat === "DINAS_LUAR" ? "DINAS LUAR" : "IZIN / SAKIT";
-        const isFullDay = (kat === "IZIN" || kat === "SAKIT");
+      if (kat === "DINAS_LUAR" && k.status_approval === "APPROVED") {
         if (!mapTanggal.has(k.tanggal)) {
           mapTanggal.set(k.tanggal, {
             tanggal: k.tanggal,
             jam_masuk: k.waktu || "-",
-            status_masuk: labelKat,
+            status_masuk: "DINAS LUAR",
             jam_pulang: "-",
-            status_pulang: isFullDay ? labelKat : "-"
+            status_pulang: "-"
           });
-        } else {
-          const existing = mapTanggal.get(k.tanggal);
-          if (isFullDay && (!existing.jam_pulang || existing.jam_pulang === "-")) {
-            existing.status_pulang = labelKat;
-          }
         }
       }
     });
@@ -2403,7 +2394,6 @@
     const r = d.ringkasan;
     const periodeLabel = formatBulanIndonesia(d.bulan);
 
-    // Pastikan orientasi A4 Portrait untuk laporan individu
     document.getElementById("dynamicPrintOrientation").innerHTML = `@page { size: A4 portrait; margin: 14mm 15mm; }`;
 
     showLoader("Menyiapkan dokumen & foto lampiran...");
@@ -2420,15 +2410,18 @@
       </tr>
     `).join("") : '<tr><td colspan="6" style="text-align:center;">Tidak ada data kehadiran bulan ini.</td></tr>';
 
-    const rowsKinerja = (d.kinerja || []).length ? d.kinerja.map((item, idx) => `
-      <tr>
-        <td style="text-align:center;">${idx + 1}</td>
-        <td style="text-align:center;">${formatTanggalIndo(item.tanggal)} ${item.waktu || ""}</td>
-        <td style="text-align:center;">${item.kategori === 'IZIN' || item.kategori === 'SAKIT' ? 'IZIN / SAKIT' : item.kategori.replace("_", " ")}</td>
-        <td>${item.uraian}</td>
-        <td style="text-align:center;">${item.status_approval || "APPROVED"}</td>
-      </tr>
-    `).join("") : '<tr><td colspan="5" style="text-align:center;">Tidak ada laporan kegiatan bulan ini.</td></tr>';
+    const rowsKinerja = (d.kinerja || []).length ? d.kinerja.map((item, idx) => {
+      const isIzin = item.kategori === "IZIN" || item.kategori === "SAKIT";
+      return `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td style="text-align:center;">${formatTanggalIndo(item.tanggal)} ${item.waktu || ""}</td>
+          <td style="text-align:center;">${isIzin ? "IZIN / SAKIT" : item.kategori.replace("_", " ")}</td>
+          <td>${item.uraian}</td>
+          <td style="text-align:center;">${isIzin ? "TERCATAT" : (item.status_approval || "APPROVED")}</td>
+        </tr>
+      `;
+    }).join("") : '<tr><td colspan="5" style="text-align:center;">Tidak ada laporan kegiatan bulan ini.</td></tr>';
 
     const fotoCards = (d.kinerja || []).filter(k => k.foto_url && k.status_approval === "APPROVED").map((k, idx) => `
       <div class="photo-card">
@@ -2459,7 +2452,7 @@
         <tbody>${rowsPresensi}</tbody>
       </table>
 
-      <b>B. RINCIAN KINERJA, DINAS LUAR & IZIN</b>
+      <b>B. RINCIAN KINERJA, DINAS LUAR & KETERANGAN IZIN</b>
       <table class="p-table">
         <thead>
           <tr><th>No</th><th>Waktu</th><th>Kategori</th><th>Uraian Kegiatan</th><th>Status</th></tr>
@@ -2470,15 +2463,15 @@
       <b>C. RINGKASAN PERHITUNGAN TUNJANGAN KINERJA</b>
       <table class="p-table">
         <tr>
-          <td style="width:48%;">Presensi Masuk Tepat Waktu + Dinas Luar / Izin</td>
-          <td>${r.masuk_sah} dari ${r.target_hari} hari kerja (DL: ${r.dinas_luar}x, Izin/Sakit: ${r.izin_sakit}x)</td>
+          <td style="width:48%;">Presensi Masuk Tepat Waktu + Dinas Luar (ACC)</td>
+          <td>${r.masuk_sah} dari ${r.target_hari} hari kerja (DL: ${r.dinas_luar}x${r.izin_sakit ? `, Catatan Izin/Sakit: ${r.izin_sakit}x` : ""})</td>
         </tr>
         <tr>
           <td>Skor Komponen Masuk (Maks 25%)</td>
           <td>${r.skor_masuk}%</td>
         </tr>
         <tr>
-          <td>Presensi Pulang Tepat Waktu + Izin / Sakit</td>
+          <td>Presensi Pulang Tepat Waktu</td>
           <td>${r.pulang_sah} dari ${r.target_hari} hari kerja</td>
         </tr>
         <tr>
