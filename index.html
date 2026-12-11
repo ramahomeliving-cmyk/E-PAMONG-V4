@@ -1042,7 +1042,39 @@
     };
   }
 
-  window.addEventListener("DOMContentLoaded", () => {
+  window.addEventListener("DOMContentLoaded", async () => {
+    // Penampil Foto Bukti Kinerja dari Link Singkat WhatsApp (?foto=LAP_...)
+    const urlParams = new URLSearchParams(window.location.search);
+    const fotoLapId = urlParams.get("foto");
+    if (fotoLapId) {
+      document.body.style.paddingBottom = "0";
+      document.body.innerHTML = `
+        <div style="min-height:100vh;background:linear-gradient(160deg,#042f2e 0%,#0f172a 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;">
+          <div id="foto-box" style="max-width:460px;width:100%;background:#1e293b;border:1px solid rgba(255,255,255,0.1);border-radius:22px;padding:20px;box-shadow:0 16px 36px rgba(0,0,0,0.45);">
+            <div style="font-size:13px;color:#a7f3d0;font-weight:700;">Memuat bukti dokumentasi E-Pamong...</div>
+          </div>
+        </div>`;
+      try {
+        const data = await postApi({ action: "get_foto_bukti", id_laporan: fotoLapId });
+        const box = document.getElementById("foto-box");
+        if (data.status === "success" && data.foto_url) {
+          box.innerHTML = `
+            <div style="font-size:10.5px;letter-spacing:0.8px;color:#34d399;font-weight:800;margin-bottom:4px;">BUKTI DOKUMENTASI E-PAMONG</div>
+            <div style="font-size:17px;font-weight:800;color:#fff;">${data.nama}</div>
+            <div style="font-size:12px;color:#cbd5e1;margin-bottom:12px;">${data.jabatan ? data.jabatan + " • " : ""}${data.tanggal}</div>
+            <img src="${data.foto_url}" style="width:100%;border-radius:14px;max-height:68vh;object-fit:contain;background:#020617;border:1px solid rgba(255,255,255,0.08);" />
+            <div style="margin-top:12px;font-size:13.5px;color:#f8fafc;background:#0f172a;padding:11px 13px;border-radius:12px;line-height:1.45;">${data.uraian}</div>
+            <a href="${window.location.pathname}" style="display:inline-block;margin-top:15px;background:linear-gradient(135deg,#065f46,#0f766e);color:#fff;text-decoration:none;padding:11px 20px;border-radius:12px;font-size:13px;font-weight:700;">Buka Aplikasi E-Pamong</a>
+          `;
+        } else {
+          box.innerHTML = `<div style="color:#fca5a5;font-size:13.5px;font-weight:600;">${data.message || "Foto tidak ditemukan."}</div>`;
+        }
+      } catch (e) {
+        document.getElementById("foto-box").innerHTML = `<div style="color:#fca5a5;font-size:13.5px;">Gagal memuat foto bukti. Periksa koneksi internet Anda.</div>`;
+      }
+      return;
+    }
+
     jalankanJam();
     ambilLokasiGPS();
     const now = new Date();
