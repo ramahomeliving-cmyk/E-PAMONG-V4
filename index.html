@@ -800,8 +800,9 @@
       </div>
 
       <div id="cardResetPerangkat" class="card hidden">
-        <div class="card-title"><span>Nomor WhatsApp, Reset Presensi & Perangkat</span></div>
+        <div class="card-title"><span>Foto Profil, Nomor WA, Reset Presensi & Perangkat</span></div>
         <div id="adminListPerangkat" style="max-height:380px;overflow-y:auto;"></div>
+        <input type="file" id="inputAdminFotoProfil" accept="image/*" class="hidden" onchange="prosesUploadFotoProfilAdmin(this)" />
       </div>
 
       <div id="cardPengaturanAdmin" class="card hidden">
@@ -904,6 +905,7 @@
   let hashFotoKinerjaAktif = "";
   let activeCameraStream = null;
   let isLiveCameraReady = false;
+  let targetIdUploadFoto = "";
 
   async function postApi(payload) {
     const res = await fetch(API_URL, {
@@ -2317,15 +2319,17 @@
     document.getElementById("adminListPerangkat").innerHTML = (res.pamongs || []).map(p => {
       const devs = Array.isArray(p.bound_devices) ? p.bound_devices : [];
       const waLabel = p.no_wa ? `✅ ${p.no_wa}` : "❌ Belum diisi";
+      const fotoLabel = p.foto_url ? "✅ Ada" : "❌ Kosong";
       return `
         <div class="list-item" style="flex-direction:column;gap:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
             <div style="min-width:0;">
               <div style="font-size:12px;font-weight:700;">${p.id_pamong} - ${p.nama}</div>
-              <div style="font-size:11px;color:var(--muted);">WA: ${waLabel} • Perangkat: ${devs.length ? devs.map(d => d.type).join(", ") : "Kosong"}</div>
+              <div style="font-size:11px;color:var(--muted);">Foto: ${fotoLabel} • WA: ${waLabel} • HP/PC: ${devs.length ? devs.map(d => d.type).join(", ") : "Kosong"}</div>
             </div>
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" style="padding:5px 9px;font-size:10.5px;" onclick="pilihFotoProfilAdmin('${p.id_pamong}')">📷 Foto</button>
             <button class="btn btn-success btn-sm" style="padding:5px 9px;font-size:10.5px;" onclick="editNoWaAdmin('${p.id_pamong}', '${p.nama}', '${p.no_wa || ""}')">📱 Set WA</button>
             <button class="btn btn-outline btn-sm" style="padding:5px 9px;font-size:10.5px;" onclick="resetPresensiHariIniAdmin('${p.id_pamong}', '${p.nama}')">Reset Presensi</button>
             <button class="btn-danger-sm" onclick="resetPerangkatAdmin('${p.id_pamong}')">Reset HP</button>
@@ -2333,6 +2337,45 @@
         </div>
       `;
     }).join("");
+  }
+
+  function pilihFotoProfilAdmin(target_id) {
+    targetIdUploadFoto = target_id;
+    const inp = document.getElementById("inputAdminFotoProfil");
+    inp.value = "";
+    inp.click();
+  }
+
+  function prosesUploadFotoProfilAdmin(input) {
+    const file = input.files[0];
+    if (!file || !targetIdUploadFoto) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = async () => {
+        const size = Math.min(img.width, img.height);
+        const sx = (img.width - size) / 2;
+        const sy = (img.height - size) / 2;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = 320;
+        canvas.height = 320;
+        canvas.getContext("2d").drawImage(img, sx, sy, size, size, 0, 0, 320, 320);
+        const foto_base64 = canvas.toDataURL("image/jpeg", 0.85);
+
+        showLoader("Mengunggah foto profil...");
+        const res = await postApi({ action: "upload_foto_profil", target_id: targetIdUploadFoto, foto_base64 });
+        hideLoader();
+        showToast(res.message, res.status !== "success");
+        if (res.status === "success") {
+          muatPerangkatAdmin();
+          if (targetIdUploadFoto === currentUser.id_pamong) tampilkanDashboard();
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   async function editNoWaAdmin(target_id, nama, currentWa) {
