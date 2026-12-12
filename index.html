@@ -215,7 +215,7 @@
     .stat-val { font-size: 16.5px; font-weight: 800; margin-top: 3px; color: var(--text); }
     .stat-sub { font-size: 10.5px; margin-top: 2px; font-weight: 700; }
 
-    /* REKAP HERO & LIBUR PILLS */
+    /* REKAP HERO & LIBUR LIST VERTIKAL */
     .rekap-hero-card {
       background: linear-gradient(135deg, #042f2e 0%, #065f46 60%, #0f766e 100%);
       color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 12px;
@@ -254,16 +254,22 @@
     }
     .holiday-panel-head {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; font-weight: 800; color: #991b1b; margin-bottom: 8px;
+      font-size: 11.5px; font-weight: 800; color: #991b1b; margin-bottom: 9px;
     }
-    .holiday-badge-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .holiday-badge-list {
+      display: flex; flex-direction: column; gap: 6px;
+    }
     .holiday-badge {
-      display: inline-flex; align-items: center; gap: 4px;
+      display: flex; align-items: center; width: 100%;
       background: #ffffff; border: 1px solid #fca5a5; color: #991b1b;
-      padding: 3.5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
     }
-    .holiday-badge.auto { border-color: #f87171; background: #fee2e2; color: #7f1d1d; }
-    .holiday-badge.weekend { border-color: #e2e8f0; background: #f8fafc; color: #475569; font-weight: 600; }
+    .holiday-badge.auto {
+      border-color: #f87171; background: #fee2e2; color: #7f1d1d;
+    }
+    .holiday-badge.weekend {
+      border-color: #e2e8f0; background: #ffffff; color: #334155; font-weight: 600;
+    }
 
     .mini-progress-card {
       background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
@@ -1121,6 +1127,17 @@
     return `${hariArr[dt.getUTCDay()]}, ${d} ${blnArr[m - 1]}`;
   }
 
+  function formatTanggalLengkapHari(isoDate) {
+    const hariArr = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const blnArr = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    const [y, m, d] = isoDate.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return `${hariArr[dt.getUTCDay()]}, ${d} ${blnArr[m - 1]}`;
+  }
+
   function hitungHariKerjaEfektif(ymStr, customLiburList = []) {
     const [y, m] = ymStr.split("-").map(Number);
     const jmlHari = new Date(y, m, 0).getDate();
@@ -1136,7 +1153,7 @@
     return kerja;
   }
 
-  // Menghasilkan daftar seluruh hari libur dalam 1 bulan penuh (Libur Nasional, Cuti Bersama, Libur Tambahan & Akhir Pekan)
+  // Menghasilkan daftar seluruh hari libur dalam 1 bulan penuh (vertikal per baris)
   function getSemuaLiburSebulan(ymStr, customLiburList = []) {
     const [y, m] = ymStr.split("-").map(Number);
     const jmlHari = new Date(y, m, 0).getDate();
@@ -1147,11 +1164,11 @@
       const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
       const namaNas = LIBUR_NASIONAL_ID[iso];
       if (namaNas) {
-        hasil.push({ tanggal: iso, label: `${formatTanggalRingkas(iso)} • ${namaNas}`, jenis: "auto" });
+        hasil.push({ tanggal: iso, label: `${formatTanggalLengkapHari(iso)} • ${namaNas}`, jenis: "auto" });
       } else if (customSet.has(iso)) {
-        hasil.push({ tanggal: iso, label: `${formatTanggalRingkas(iso)} • Libur Tambahan`, jenis: "custom" });
+        hasil.push({ tanggal: iso, label: `${formatTanggalLengkapHari(iso)} • Libur Tambahan`, jenis: "custom" });
       } else if (dow === 0 || dow === 6) {
-        hasil.push({ tanggal: iso, label: `${formatTanggalRingkas(iso)} • ${dow === 0 ? "Minggu" : "Sabtu"}`, jenis: "weekend" });
+        hasil.push({ tanggal: iso, label: `${formatTanggalLengkapHari(iso)} • Libur Nasional`, jenis: "weekend" });
       }
     }
     return hasil;
@@ -2303,13 +2320,13 @@
         badgeHariKerja.innerText = `${hariKerjaEfektif} Hari Kerja`;
         badgeHariKerja.classList.remove("hidden");
 
-        // Seluruh hari libur dalam 1 bulan penuh (Libur Nasional, Cuti Bersama, Libur Tambahan & Akhir Pekan)
+        // Seluruh hari libur dalam 1 bulan penuh tersusun vertikal 1 baris per tanggal
         const semuaLiburBulanIni = getSemuaLiburSebulan(bulan, customLibur);
         const liburPanel = document.getElementById("rekapInfoLiburPamong");
         if (semuaLiburBulanIni.length > 0) {
           document.getElementById("rekapJumlahLiburBadge").innerText = `${semuaLiburBulanIni.length} Hari`;
           document.getElementById("rekapListLiburBadges").innerHTML = semuaLiburBulanIni
-            .map(it => `<span class="holiday-badge ${it.jenis}">${it.label}</span>`)
+            .map(it => `<div class="holiday-badge ${it.jenis}">${it.label}</div>`)
             .join("");
           liburPanel.classList.remove("hidden");
         } else {
