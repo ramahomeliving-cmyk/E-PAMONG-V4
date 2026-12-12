@@ -249,12 +249,12 @@
     .rekap-metric-card.blue { border-top-color: #2563eb; }
 
     .holiday-panel {
-      background: #fff8f8; border: 1px solid #fecaca; border-radius: 14px;
-      padding: 10px 12px; margin-bottom: 12px;
+      background: #fff8f8; border: 1px solid #fecaca; border-radius: 15px;
+      padding: 12px; margin-top: 12px;
     }
     .holiday-panel-head {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; font-weight: 800; color: #991b1b; margin-bottom: 7px;
+      font-size: 11px; font-weight: 800; color: #991b1b; margin-bottom: 8px;
     }
     .holiday-badge-list { display: flex; flex-wrap: wrap; gap: 5px; }
     .holiday-badge {
@@ -262,7 +262,8 @@
       background: #ffffff; border: 1px solid #fca5a5; color: #991b1b;
       padding: 3.5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
     }
-    .holiday-badge.auto { border-color: #fda4af; background: #fff1f2; }
+    .holiday-badge.auto { border-color: #f87171; background: #fee2e2; color: #7f1d1d; }
+    .holiday-badge.weekend { border-color: #e2e8f0; background: #f8fafc; color: #475569; font-weight: 600; }
 
     .mini-progress-card {
       background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
@@ -432,6 +433,12 @@
       .p-row-libur td { background: #fee2e2 !important; color: #991b1b !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: bold; }
       .p-ttd { width: 100%; margin-top: 20px; text-align: center; font-size: 10pt; table-layout: fixed; break-inside: avoid; }
       .p-ttd td { width: 33.33%; vertical-align: top; padding: 0 4px; }
+      .p-footer-credit {
+        margin-top: 16px; padding-top: 5px; border-top: 1px dashed #94a3b8;
+        text-align: right; font-family: Arial, Helvetica, sans-serif;
+        font-size: 7.5pt; color: #475569; break-inside: avoid;
+      }
+      .p-footer-credit b { color: #0f172a; }
       .page-break { page-break-before: always; }
       .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
       .photo-card { border: 1px solid #999; padding: 6px; text-align: center; break-inside: avoid; }
@@ -821,15 +828,6 @@
           <input type="month" id="filterBulanRekap" onchange="muatRekapBulanan()" />
         </div>
 
-        <!-- PANEL LIBUR NASIONAL & LIBUR TAMBAHAN RINGKAS -->
-        <div id="rekapInfoLiburPamong" class="holiday-panel hidden">
-          <div class="holiday-panel-head">
-            <span>📅 Libur Nasional & Cuti Bersama</span>
-            <span id="rekapJumlahLiburBadge">0 Hari</span>
-          </div>
-          <div id="rekapListLiburBadges" class="holiday-badge-list"></div>
-        </div>
-
         <div id="ringkasanRekapBox" class="hidden">
           <!-- KARTU UTAMA ESTIMASI TUNJANGAN -->
           <div class="rekap-hero-card">
@@ -874,6 +872,15 @@
               <div class="stat-val" id="rkFoto">0 / 30</div>
               <div class="stat-sub" id="rkSkorKin" style="color:#2563eb;">Skor: 0%</div>
             </div>
+          </div>
+
+          <!-- PANEL LIBUR NASIONAL, CUTI BERSAMA & AKHIR PEKAN (1 BULAN PENUH) -->
+          <div id="rekapInfoLiburPamong" class="holiday-panel hidden">
+            <div class="holiday-panel-head">
+              <span>📅 Kalender Libur Bulan Ini (1 Bulan Penuh)</span>
+              <span id="rekapJumlahLiburBadge">0 Hari</span>
+            </div>
+            <div id="rekapListLiburBadges" class="holiday-badge-list"></div>
           </div>
         </div>
       </div>
@@ -1127,6 +1134,49 @@
       kerja++;
     }
     return kerja;
+  }
+
+  // Menghasilkan daftar seluruh hari libur dalam 1 bulan penuh (Libur Nasional, Cuti Bersama, Libur Tambahan & Akhir Pekan)
+  function getSemuaLiburSebulan(ymStr, customLiburList = []) {
+    const [y, m] = ymStr.split("-").map(Number);
+    const jmlHari = new Date(y, m, 0).getDate();
+    const customSet = new Set(customLiburList);
+    const hasil = [];
+    for (let d = 1; d <= jmlHari; d++) {
+      const iso = `${ymStr}-${String(d).padStart(2, "0")}`;
+      const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      const namaNas = LIBUR_NASIONAL_ID[iso];
+      if (namaNas) {
+        hasil.push({ tanggal: iso, label: `${formatTanggalRingkas(iso)} • ${namaNas}`, jenis: "auto" });
+      } else if (customSet.has(iso)) {
+        hasil.push({ tanggal: iso, label: `${formatTanggalRingkas(iso)} • Libur Tambahan`, jenis: "custom" });
+      } else if (dow === 0 || dow === 6) {
+        hasil.push({ tanggal: iso, label: `${formatTanggalRingkas(iso)} • ${dow === 0 ? "Minggu" : "Sabtu"}`, jenis: "weekend" });
+      }
+    }
+    return hasil;
+  }
+
+  // Generator Nomor Urut Cetak & Footer Kredit Tim SID Kalurahan Gulurejo
+  function buatFooterCetakResmi(bulanStr) {
+    const keyCounter = `epamong_print_seq_${bulanStr}`;
+    const nextSeq = (parseInt(localStorage.getItem(keyCounter) || "0", 10) || 0) + 1;
+    localStorage.setItem(keyCounter, String(nextSeq));
+    const seqPad = String(nextSeq).padStart(3, "0");
+
+    const romawiBulan = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+    const [tahun, bln] = (bulanStr || new Date().toISOString().slice(0, 7)).split("-");
+    const romawi = romawiBulan[(parseInt(bln, 10) || 1) - 1] || "XII";
+
+    const now = new Date();
+    const tglCetak = `${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} WIB`;
+
+    return `
+      <div class="p-footer-credit">
+        No. Reg. Cetak: <b>${seqPad}/E-PMG/${romawi}/${tahun}</b> • Dicetak: ${tglCetak} &nbsp;|&nbsp;
+        Sistem Informasi <b>E-PAMONG</b> • Dikembangkan oleh <b>Tim SID Kalurahan Gulurejo</b>
+      </div>
+    `;
   }
 
   let currentUser = null;
@@ -2238,7 +2288,7 @@
     hideLoader();
   }
 
-  // REKAP BULANAN PAMONG (TAMPILAN EKSEKUTIF + LIBUR NASIONAL OTOMATIS)
+  // REKAP BULANAN PAMONG (TAMPILAN EKSEKUTIF + LIBUR 1 BULAN PENUH DI BAWAH)
   async function muatRekapBulanan(targetId = null) {
     const idPamong = targetId || currentUser.id_pamong;
     const bulan = document.getElementById("filterBulanRekap").value;
@@ -2246,7 +2296,6 @@
     try {
       const json = await postApi({ action: "rekap_bulanan", bulan });
       if (json.status === "success") {
-        const autoLibur = getLiburNasionalBulan(bulan);
         const customLibur = (json.hari_libur || []).filter(tgl => !LIBUR_NASIONAL_ID[tgl]);
         const hariKerjaEfektif = hitungHariKerjaEfektif(bulan, customLibur);
 
@@ -2254,17 +2303,13 @@
         badgeHariKerja.innerText = `${hariKerjaEfektif} Hari Kerja`;
         badgeHariKerja.classList.remove("hidden");
 
-        // Gabungkan libur nasional otomatis + libur tambahan admin (tanpa memasukkan Sabtu/Minggu)
-        const gabunganLibur = [
-          ...autoLibur.map(x => ({ tanggal: x.tanggal, label: `${formatTanggalRingkas(x.tanggal)} • ${x.nama}`, isAuto: true })),
-          ...customLibur.map(tgl => ({ tanggal: tgl, label: `${formatTanggalRingkas(tgl)} • Libur Tambahan`, isAuto: false }))
-        ].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
-
+        // Seluruh hari libur dalam 1 bulan penuh (Libur Nasional, Cuti Bersama, Libur Tambahan & Akhir Pekan)
+        const semuaLiburBulanIni = getSemuaLiburSebulan(bulan, customLibur);
         const liburPanel = document.getElementById("rekapInfoLiburPamong");
-        if (gabunganLibur.length > 0) {
-          document.getElementById("rekapJumlahLiburBadge").innerText = `${gabunganLibur.length} Hari`;
-          document.getElementById("rekapListLiburBadges").innerHTML = gabunganLibur
-            .map(it => `<span class="holiday-badge ${it.isAuto ? "auto" : ""}">${it.label}</span>`)
+        if (semuaLiburBulanIni.length > 0) {
+          document.getElementById("rekapJumlahLiburBadge").innerText = `${semuaLiburBulanIni.length} Hari`;
+          document.getElementById("rekapListLiburBadges").innerHTML = semuaLiburBulanIni
+            .map(it => `<span class="holiday-badge ${it.jenis}">${it.label}</span>`)
             .join("");
           liburPanel.classList.remove("hidden");
         } else {
@@ -2492,6 +2537,7 @@
       `;
     }).join("");
 
+    const footerCreditHtml = buatFooterCetakResmi(bulanStr);
     const printEl = document.getElementById("printArea");
     printEl.innerHTML = `
       <div class="p-header">
@@ -2557,6 +2603,8 @@
           </td>
         </tr>
       </table>
+
+      ${footerCreditHtml}
     `;
 
     window.print();
@@ -2731,6 +2779,7 @@
       </div>
     `).join("");
 
+    const footerCreditHtml = buatFooterCetakResmi(d.bulan);
     const printEl = document.getElementById("printArea");
     printEl.innerHTML = `
       <div class="p-header">
@@ -2828,6 +2877,8 @@
         </tr>
       </table>
 
+      ${footerCreditHtml}
+
       ${fotoCards ? `
         <div class="page-break">
           <div class="p-header">
@@ -2835,6 +2886,7 @@
             <p>${p.nama} (${p.jabatan}) — Periode ${periodeLabel}</p>
           </div>
           <div class="photo-grid">${fotoCards}</div>
+          ${footerCreditHtml}
         </div>
       ` : ""}
     `;
