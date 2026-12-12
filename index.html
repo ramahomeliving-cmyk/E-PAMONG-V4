@@ -436,7 +436,8 @@
       .p-table { width: 100%; border-collapse: collapse; margin: 4px 0 10px; font-size: 8.5pt; }
       .p-table th, .p-table td { border: 1px solid #000; padding: 3px 5px; text-align: left; }
       .p-table.compact td, .p-table.compact th { padding: 1.8px 4px; font-size: 8.2pt; }
-      .p-table.kinerja-tbl td { vertical-align: top; padding-top: 5px; }
+      .p-table.kinerja-tbl { table-layout: fixed; }
+      .p-table.kinerja-tbl td { vertical-align: top; padding-top: 5px; word-wrap: break-word; }
       .p-table th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; text-align: center; }
       .p-table tr { break-inside: avoid; }
       .p-row-highlight td { background: #dcfce7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: bold; }
@@ -2798,7 +2799,6 @@
 
     showLoader("Menyiapkan dokumen & mengunduh foto bukti...");
 
-    // Preload semua foto bukti menjadi Data URL agar muncul di PDF cetak HP/PC
     const kinerjaDenganFotoLokal = await Promise.all(
       (d.kinerja || []).map(async (item) => ({
         ...item,
@@ -2829,7 +2829,7 @@
       `;
     }).join("");
 
-    // Kolom kanan Tabel B menampilkan foto bukti kegiatan besar (156x108px) & teks rata atas (vertical-align: top)
+    // Kolom Waktu (88px) & Kategori (86px) dikunci lebarnya agar tanggal tidak terpotong turun baris
     const rowsKinerja = kinerjaDenganFotoLokal.length ? kinerjaDenganFotoLokal.map((item, idx) => {
       const isIzin = item.kategori === "IZIN" || item.kategori === "SAKIT";
       const katLabel = isIzin ? "IZIN / SAKIT" : item.kategori.replace("_", " ");
@@ -2840,8 +2840,8 @@
       return `
         <tr>
           <td style="text-align:center;">${idx + 1}</td>
-          <td style="text-align:center;">${formatTanggalIndo(item.tanggal)}<br/>${item.waktu || ""}</td>
-          <td style="text-align:center;">${katLabel}</td>
+          <td style="text-align:center;white-space:nowrap;">${formatTanggalIndo(item.tanggal)}<br/>${item.waktu || ""}</td>
+          <td style="text-align:center;white-space:nowrap;">${katLabel}</td>
           <td>${item.uraian}</td>
           <td style="text-align:center;padding:3px;">${dokCell}</td>
         </tr>
@@ -2875,8 +2875,8 @@
         <thead>
           <tr>
             <th style="width:26px;">No</th>
-            <th style="width:74px;">Waktu</th>
-            <th style="width:76px;">Kategori</th>
+            <th style="width:88px;">Waktu</th>
+            <th style="width:86px;">Kategori</th>
             <th>Uraian Kegiatan</th>
             <th style="width:166px;">Dokumentasi</th>
           </tr>
