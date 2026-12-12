@@ -206,14 +206,63 @@
     }
 
     /* STATUS GRID & PROGRESS CAPAIAN */
-    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .stat-box {
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 1px solid var(--border); border-radius: 15px; padding: 13px;
+      border: 1px solid var(--border); border-radius: 15px; padding: 12px 13px;
     }
-    .stat-label { font-size: 10.5px; color: var(--muted); font-weight: 700; letter-spacing: 0.3px; }
-    .stat-val { font-size: 18px; font-weight: 800; margin-top: 4px; color: var(--text); }
-    .stat-sub { font-size: 11px; margin-top: 3px; font-weight: 700; }
+    .stat-label { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 0.3px; }
+    .stat-val { font-size: 16.5px; font-weight: 800; margin-top: 3px; color: var(--text); }
+    .stat-sub { font-size: 10.5px; margin-top: 2px; font-weight: 700; }
+
+    /* REKAP HERO & LIBUR PILLS */
+    .rekap-hero-card {
+      background: linear-gradient(135deg, #042f2e 0%, #065f46 60%, #0f766e 100%);
+      color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(6, 78, 59, 0.22); position: relative; overflow: hidden;
+    }
+    .rekap-hero-card::after {
+      content: ""; position: absolute; right: -18px; top: -18px; width: 95px; height: 95px;
+      border-radius: 50%; background: rgba(255,255,255,0.08); pointer-events: none;
+    }
+    .rekap-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .rekap-hero-pill {
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #a7f3d0;
+    }
+    .rekap-hero-track {
+      width: 100%; height: 8px; background: rgba(255,255,255,0.18);
+      border-radius: 999px; overflow: hidden; margin-top: 11px;
+    }
+    .rekap-hero-fill {
+      height: 100%; background: linear-gradient(90deg, #34d399, #a7f3d0);
+      border-radius: 999px; transition: width 0.5s ease;
+    }
+    .rekap-metric-card {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 15px;
+      padding: 12px 13px; border-top-width: 3.5px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+    }
+    .rekap-metric-card.emerald { border-top-color: #10b981; }
+    .rekap-metric-card.teal { border-top-color: #0d9488; }
+    .rekap-metric-card.amber { border-top-color: #f59e0b; }
+    .rekap-metric-card.blue { border-top-color: #2563eb; }
+
+    .holiday-panel {
+      background: #fff8f8; border: 1px solid #fecaca; border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    .holiday-panel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 800; color: #991b1b; margin-bottom: 7px;
+    }
+    .holiday-badge-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .holiday-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #ffffff; border: 1px solid #fca5a5; color: #991b1b;
+      padding: 3.5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    }
+    .holiday-badge.auto { border-color: #fda4af; background: #fff1f2; }
 
     .mini-progress-card {
       background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
@@ -295,6 +344,9 @@
       background: #fee2e2; color: #991b1b; border: 1px solid #fecaca;
       padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
     }
+    .libur-chip.nasional {
+      background: #f1f5f9; color: #334155; border-color: #cbd5e1;
+    }
     .libur-chip button {
       background: none; border: none; color: #7f1d1d; font-weight: 800; cursor: pointer; font-size: 13px;
     }
@@ -373,10 +425,11 @@
       .p-header h2 { font-size: 13pt; margin: 0; text-transform: uppercase; }
       .p-header h3 { font-size: 14pt; margin: 2px 0; text-transform: uppercase; }
       .p-header p { font-size: 10.5pt; margin: 0; }
-      .p-table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 9.5pt; }
-      .p-table th, .p-table td { border: 1px solid #000; padding: 5px 6px; text-align: left; }
-      .p-table th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; text-align: center; }
-      .p-row-highlight td { background: #dcfce7 !important; -webkit-print-color-adjust: exact; font-weight: bold; }
+      .p-table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 9pt; }
+      .p-table th, .p-table td { border: 1px solid #000; padding: 3.5px 5px; text-align: left; }
+      .p-table th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; text-align: center; }
+      .p-row-highlight td { background: #dcfce7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: bold; }
+      .p-row-libur td { background: #fee2e2 !important; color: #991b1b !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: bold; }
       .p-ttd { width: 100%; margin-top: 20px; text-align: center; font-size: 10pt; table-layout: fixed; break-inside: avoid; }
       .p-ttd td { width: 33.33%; vertical-align: top; padding: 0 4px; }
       .page-break { page-break-before: always; }
@@ -386,7 +439,7 @@
       .photo-card p { font-size: 8.5pt; line-height: 1.25; }
     }
   </style>
-  <style id="dynamicPrintOrientation">@page { size: A4 portrait; margin: 14mm 15mm; }</style>
+  <style id="dynamicPrintOrientation">@page { size: A4 portrait; margin: 12mm 14mm; }</style>
 </head>
 <body>
 
@@ -759,43 +812,68 @@
     <!-- TAB 5: REKAP BULANAN -->
     <section id="tabRekap" class="tab-pane">
       <div class="card">
-        <div class="card-title"><span>Rekap Capaian Bulanan</span></div>
-        <div class="form-group">
+        <div class="card-title">
+          <span>Rekap Capaian Bulanan</span>
+          <span id="rekapHariKerjaBadge" class="badge bg-green hidden">0 Hari Kerja</span>
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
           <label>Pilih Bulan Laporan</label>
           <input type="month" id="filterBulanRekap" onchange="muatRekapBulanan()" />
         </div>
-        <div id="rekapInfoLiburPamong" class="hidden" style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:9px 12px;border-radius:12px;font-size:11px;font-weight:600;margin-bottom:12px;"></div>
+
+        <!-- PANEL LIBUR NASIONAL & LIBUR TAMBAHAN RINGKAS -->
+        <div id="rekapInfoLiburPamong" class="holiday-panel hidden">
+          <div class="holiday-panel-head">
+            <span>📅 Libur Nasional & Cuti Bersama</span>
+            <span id="rekapJumlahLiburBadge">0 Hari</span>
+          </div>
+          <div id="rekapListLiburBadges" class="holiday-badge-list"></div>
+        </div>
+
         <div id="ringkasanRekapBox" class="hidden">
-          <div class="status-grid">
-            <div class="stat-box">
-              <div class="stat-label">MASUK TEPAT WAKTU (25%)</div>
-              <div class="stat-val" id="rkMasuk">0 / 20</div>
-              <div class="stat-sub" id="rkSkorMasuk" style="color:var(--primary);">Skor: 0%</div>
+          <!-- KARTU UTAMA ESTIMASI TUNJANGAN -->
+          <div class="rekap-hero-card">
+            <div class="rekap-hero-top">
+              <div>
+                <div style="font-size:10px;font-weight:700;letter-spacing:0.6px;color:#a7f3d0;text-transform:uppercase;">Estimasi Tunjangan Kinerja</div>
+                <div id="rkNominal" style="font-size:23px;font-weight:800;margin-top:2px;letter-spacing:-0.3px;">Rp 0</div>
+              </div>
+              <span id="rkTotalPersen" class="rekap-hero-pill">0%</span>
             </div>
-            <div class="stat-box">
-              <div class="stat-label">PULANG TEPAT WAKTU (25%)</div>
-              <div class="stat-val" id="rkPulang">0 / 20</div>
-              <div class="stat-sub" id="rkSkorPulang" style="color:var(--primary);">Skor: 0%</div>
+            <div class="rekap-hero-track">
+              <div id="rkHeroProgressFill" class="rekap-hero-fill" style="width:0%;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#d1fae5;margin-top:7px;font-weight:600;">
+              <span>Presensi (50%) + Kinerja (50%)</span>
+              <span id="rkPeriodeLabelHero">-</span>
             </div>
           </div>
 
+          <!-- GRID METRIK 2x2 -->
           <div class="status-grid">
-            <div class="stat-box">
-              <div class="stat-label">TOTAL PRESENSI (50%)</div>
+            <div class="rekap-metric-card emerald">
+              <div class="stat-label">🟢 MASUK TEPAT (25%)</div>
+              <div class="stat-val" id="rkMasuk">0 / 20</div>
+              <div class="stat-sub" id="rkSkorMasuk" style="color:#059669;">Skor: 0%</div>
+            </div>
+            <div class="rekap-metric-card amber">
+              <div class="stat-label">🟠 PULANG TEPAT (25%)</div>
+              <div class="stat-val" id="rkPulang">0 / 20</div>
+              <div class="stat-sub" id="rkSkorPulang" style="color:#d97706;">Skor: 0%</div>
+            </div>
+          </div>
+
+          <div class="status-grid" style="margin-bottom:0;">
+            <div class="rekap-metric-card teal">
+              <div class="stat-label">📊 TOTAL PRESENSI (50%)</div>
               <div class="stat-val" id="rkSkorPresTotal">0%</div>
               <div class="stat-sub" id="rkKetPres" style="color:var(--muted);">Masuk + Pulang</div>
             </div>
-            <div class="stat-box">
-              <div class="stat-label">FOTO KINERJA (50%)</div>
+            <div class="rekap-metric-card blue">
+              <div class="stat-label">📸 FOTO KINERJA (50%)</div>
               <div class="stat-val" id="rkFoto">0 / 30</div>
-              <div class="stat-sub" id="rkSkorKin" style="color:var(--blue);">Skor: 0%</div>
+              <div class="stat-sub" id="rkSkorKin" style="color:#2563eb;">Skor: 0%</div>
             </div>
-          </div>
-
-          <div class="stat-box" style="background:linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);border-color:#6ee7b7;">
-            <div class="stat-label" style="color:#065f46;">ESTIMASI CAPAIAN TUNJANGAN KINERJA</div>
-            <div class="stat-val" id="rkNominal" style="color:#042f2e;font-size:21px;">Rp 0</div>
-            <div class="stat-sub" id="rkTotalPersen" style="color:#065f46;">Total Skor: 0%</div>
           </div>
         </div>
       </div>
@@ -815,7 +893,7 @@
         <div class="form-group">
           <label>Pilih Bulan Rekap</label>
           <div style="display:flex;gap:8px;">
-            <input type="month" id="adminFilterBulan" />
+            <input type="month" id="adminFilterBulan" onchange="muatLiburBulanAdmin()" />
             <button class="btn btn-primary btn-sm" onclick="muatRekapSemuaAdmin()">Tampilkan</button>
           </div>
         </div>
@@ -832,17 +910,18 @@
 
       <!-- KALENDER HARI LIBUR & PENGINGAT PULANG WA (ADMIN) -->
       <div id="cardLiburDanCronAdmin" class="card hidden">
-        <div class="card-title"><span>📅 Kalender Hari Libur & Pengingat Pulang WA</span></div>
+        <div class="card-title"><span>📅 Kalender Libur & Pengingat Pulang WA</span></div>
         <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">
-          Tandai tanggal merah / cuti bersama pada bulan terpilih agar otomatis dilewati saat pengingat presensi pulang WA berjalan dan tercatat di SPJ Danarta.
+          <b>Libur Nasional & Cuti Bersama</b> sudah otomatis terpasang. Tambahkan tanggal di bawah ini hanya jika ada <b>libur tambahan khusus</b> di luar libur nasional.
         </p>
+        <div id="adminAutoLiburInfo" style="margin-bottom:10px;"></div>
         <div style="display:flex;gap:8px;margin-bottom:10px;">
           <input type="date" id="inputTanggalLiburAdmin" />
-          <button type="button" class="btn btn-warning btn-sm" onclick="tambahTanggalLiburAdmin()">+ Libur</button>
+          <button type="button" class="btn btn-warning btn-sm" onclick="tambahTanggalLiburAdmin()">+ Libur Tambahan</button>
         </div>
         <div id="adminChipLiburList" class="libur-chip-wrap"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-          <button type="button" class="btn btn-primary btn-sm" style="width:100%;padding:10px;" onclick="simpanKalenderLiburAdmin()">💾 Simpan Kalender Libur</button>
+          <button type="button" class="btn btn-primary btn-sm" style="width:100%;padding:10px;" onclick="simpanKalenderLiburAdmin()">💾 Simpan Libur Tambahan</button>
           <button type="button" class="btn btn-success btn-sm" style="width:100%;padding:10px;" onclick="triggerPengingatPulangAdmin()">⏰ Kirim Pengingat Pulang</button>
         </div>
       </div>
@@ -971,6 +1050,84 @@
 
 <script>
   const API_URL = "https://opabeqmckalrkucsutly.supabase.co/functions/v1/epamong-api";
+
+  // ============================================================================
+  // DATABASE KALENDER LIBUR NASIONAL & CUTI BERSAMA INDONESIA (OTOMATIS)
+  // ============================================================================
+  const LIBUR_NASIONAL_ID = {
+    // 2026
+    "2026-01-01": "Tahun Baru 2026 Masehi",
+    "2026-01-16": "Isra Mikraj Nabi Muhammad SAW",
+    "2026-02-16": "Cuti Bersama Tahun Baru Imlek",
+    "2026-02-17": "Tahun Baru Imlek 2577 Kongzili",
+    "2026-03-18": "Cuti Bersama Hari Suci Nyepi",
+    "2026-03-19": "Hari Suci Nyepi (Tahun Baru Saka 1948)",
+    "2026-03-20": "Cuti Bersama Idul Fitri 1447 H",
+    "2026-03-21": "Hari Raya Idul Fitri 1447 H",
+    "2026-03-22": "Hari Raya Idul Fitri 1447 H",
+    "2026-03-23": "Cuti Bersama Idul Fitri 1447 H",
+    "2026-03-24": "Cuti Bersama Idul Fitri 1447 H",
+    "2026-04-03": "Wafat Yesus Kristus",
+    "2026-04-05": "Kebangkitan Yesus Kristus (Paskah)",
+    "2026-05-01": "Hari Buruh Internasional",
+    "2026-05-14": "Kenaikan Yesus Kristus",
+    "2026-05-15": "Cuti Bersama Kenaikan Yesus Kristus",
+    "2026-05-27": "Hari Raya Idul Adha 1447 H",
+    "2026-05-28": "Cuti Bersama Idul Adha 1447 H",
+    "2026-05-31": "Hari Raya Waisak 2570 BE",
+    "2026-06-01": "Hari Lahir Pancasila",
+    "2026-06-16": "Tahun Baru Islam 1448 H",
+    "2026-08-17": "Hari Kemerdekaan RI ke-81",
+    "2026-08-25": "Maulid Nabi Muhammad SAW",
+    "2026-12-24": "Cuti Bersama Natal",
+    "2026-12-25": "Hari Raya Natal",
+    // 2027
+    "2027-01-01": "Tahun Baru 2027 Masehi",
+    "2027-01-05": "Isra Mikraj Nabi Muhammad SAW",
+    "2027-02-06": "Tahun Baru Imlek 2578 Kongzili",
+    "2027-03-08": "Hari Suci Nyepi (Tahun Baru Saka 1949)",
+    "2027-03-10": "Hari Raya Idul Fitri 1448 H",
+    "2027-03-11": "Hari Raya Idul Fitri 1448 H",
+    "2027-03-26": "Wafat Yesus Kristus",
+    "2027-05-01": "Hari Buruh Internasional",
+    "2027-05-06": "Kenaikan Yesus Kristus",
+    "2027-05-17": "Hari Raya Idul Adha 1448 H",
+    "2027-05-20": "Hari Raya Waisak 2571 BE",
+    "2027-06-01": "Hari Lahir Pancasila",
+    "2027-06-06": "Tahun Baru Islam 1449 H",
+    "2027-08-15": "Maulid Nabi Muhammad SAW",
+    "2027-08-17": "Hari Kemerdekaan RI ke-82",
+    "2027-12-25": "Hari Raya Natal"
+  };
+
+  function getLiburNasionalBulan(ymStr) {
+    return Object.entries(LIBUR_NASIONAL_ID)
+      .filter(([tgl]) => tgl.startsWith(ymStr + "-"))
+      .map(([tgl, nama]) => ({ tanggal: tgl, nama }));
+  }
+
+  function formatTanggalRingkas(isoDate) {
+    const hariArr = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+    const blnArr = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const [y, m, d] = isoDate.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return `${hariArr[dt.getUTCDay()]}, ${d} ${blnArr[m - 1]}`;
+  }
+
+  function hitungHariKerjaEfektif(ymStr, customLiburList = []) {
+    const [y, m] = ymStr.split("-").map(Number);
+    const jmlHari = new Date(y, m, 0).getDate();
+    const customSet = new Set(customLiburList);
+    let kerja = 0;
+    for (let d = 1; d <= jmlHari; d++) {
+      const iso = `${ymStr}-${String(d).padStart(2, "0")}`;
+      const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      if (dow === 0 || dow === 6) continue;
+      if (LIBUR_NASIONAL_ID[iso] || customSet.has(iso)) continue;
+      kerja++;
+    }
+    return kerja;
+  }
 
   let currentUser = null;
   let sessionToken = null;
@@ -1538,7 +1695,6 @@
       if (rekapJson.status === "success" && r !== "ADMIN_ONLY") {
         const myRec = (rekapJson.rekap || []).find(x => x.id_pamong === currentUser.id_pamong);
         if (myRec) {
-          // Hanya hadir masuk + Dinas Luar ACC; Izin & Sakit tidak masuk hitungan presensi/tukin
           const totalMsk = myRec.hadir_masuk + myRec.dinas_luar;
           const totalPlg = myRec.hadir_pulang;
           document.getElementById("berandaProgressCard").classList.remove("hidden");
@@ -2082,7 +2238,7 @@
     hideLoader();
   }
 
-  // REKAP BULANAN PAMONG
+  // REKAP BULANAN PAMONG (TAMPILAN EKSEKUTIF + LIBUR NASIONAL OTOMATIS)
   async function muatRekapBulanan(targetId = null) {
     const idPamong = targetId || currentUser.id_pamong;
     const bulan = document.getElementById("filterBulanRekap").value;
@@ -2090,12 +2246,29 @@
     try {
       const json = await postApi({ action: "rekap_bulanan", bulan });
       if (json.status === "success") {
-        const liburInfo = document.getElementById("rekapInfoLiburPamong");
-        if (json.hari_libur && json.hari_libur.length > 0) {
-          liburInfo.innerText = `📅 Hari Libur / Cuti Bersama tercatat bulan ini (${json.hari_libur.length} hari): ${json.hari_libur.map(formatTanggalIndo).join(", ")}`;
-          liburInfo.classList.remove("hidden");
+        const autoLibur = getLiburNasionalBulan(bulan);
+        const customLibur = (json.hari_libur || []).filter(tgl => !LIBUR_NASIONAL_ID[tgl]);
+        const hariKerjaEfektif = hitungHariKerjaEfektif(bulan, customLibur);
+
+        const badgeHariKerja = document.getElementById("rekapHariKerjaBadge");
+        badgeHariKerja.innerText = `${hariKerjaEfektif} Hari Kerja`;
+        badgeHariKerja.classList.remove("hidden");
+
+        // Gabungkan libur nasional otomatis + libur tambahan admin (tanpa memasukkan Sabtu/Minggu)
+        const gabunganLibur = [
+          ...autoLibur.map(x => ({ tanggal: x.tanggal, label: `${formatTanggalRingkas(x.tanggal)} • ${x.nama}`, isAuto: true })),
+          ...customLibur.map(tgl => ({ tanggal: tgl, label: `${formatTanggalRingkas(tgl)} • Libur Tambahan`, isAuto: false }))
+        ].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+
+        const liburPanel = document.getElementById("rekapInfoLiburPamong");
+        if (gabunganLibur.length > 0) {
+          document.getElementById("rekapJumlahLiburBadge").innerText = `${gabunganLibur.length} Hari`;
+          document.getElementById("rekapListLiburBadges").innerHTML = gabunganLibur
+            .map(it => `<span class="holiday-badge ${it.isAuto ? "auto" : ""}">${it.label}</span>`)
+            .join("");
+          liburPanel.classList.remove("hidden");
         } else {
-          liburInfo.classList.add("hidden");
+          liburPanel.classList.add("hidden");
         }
 
         const cfg = json.config || {};
@@ -2105,7 +2278,6 @@
           hadir_masuk: 0, hadir_pulang: 0, dinas_luar: 0, izin_sakit: 0, foto_kinerja: 0, persen_tukin: 0, nominal_tukin: 0
         };
 
-        // IZIN & SAKIT tidak dimasukkan ke hitungan presensi masuk/pulang maupun tukin
         const masukSah = r.hadir_masuk + r.dinas_luar;
         const pulangSah = r.hadir_pulang;
         const skorMasuk = Math.min(25, Math.round((masukSah / targetHari) * 25 * 100) / 100);
@@ -2114,19 +2286,21 @@
         const skorKin = Math.min(50, Math.round((r.foto_kinerja / targetFoto) * 50 * 100) / 100);
 
         document.getElementById("rkMasuk").innerText = `${masukSah} / ${targetHari} hari`;
-        document.getElementById("rkSkorMasuk").innerText = `Skor Masuk: ${skorMasuk}%`;
+        document.getElementById("rkSkorMasuk").innerText = `Skor: ${skorMasuk}%`;
         document.getElementById("rkPulang").innerText = `${pulangSah} / ${targetHari} hari`;
-        document.getElementById("rkSkorPulang").innerText = `Skor Pulang: ${skorPulang}%`;
+        document.getElementById("rkSkorPulang").innerText = `Skor: ${skorPulang}%`;
         document.getElementById("rkSkorPresTotal").innerText = `${skorPres}%`;
 
         const extra = [];
         if (r.dinas_luar > 0) extra.push(`${r.dinas_luar} DL`);
-        document.getElementById("rkKetPres").innerText = `Masuk ${skorMasuk}% + Pulang ${skorPulang}%` + (extra.length ? ` (+${extra.join(", ")})` : "");
+        document.getElementById("rkKetPres").innerText = `Msk ${skorMasuk}% + Plg ${skorPulang}%` + (extra.length ? ` (+${extra.join(", ")})` : "");
 
         document.getElementById("rkFoto").innerText = `${r.foto_kinerja} / ${targetFoto} foto`;
-        document.getElementById("rkSkorKin").innerText = `Skor Kinerja: ${skorKin}%`;
+        document.getElementById("rkSkorKin").innerText = `Skor: ${skorKin}%`;
         document.getElementById("rkNominal").innerText = "Rp " + Number(r.nominal_tukin).toLocaleString("id-ID");
-        document.getElementById("rkTotalPersen").innerText = `Total Capaian: ${r.persen_tukin}%`;
+        document.getElementById("rkTotalPersen").innerText = `Capaian: ${r.persen_tukin}%`;
+        document.getElementById("rkHeroProgressFill").style.width = `${Math.min(100, r.persen_tukin)}%`;
+        document.getElementById("rkPeriodeLabelHero").innerText = formatBulanIndonesia(bulan);
         document.getElementById("ringkasanRekapBox").classList.remove("hidden");
       }
     } catch (e) {}
@@ -2201,6 +2375,8 @@
         const presMap = json.presensi_map || {};
         const kinMap = json.kinerja_map || {};
         window._adminHariLiburCache = json.hari_libur || [];
+        adminLiburDates = (json.hari_libur || []).filter(tgl => !LIBUR_NASIONAL_ID[tgl]);
+        renderChipLiburAdmin();
 
         document.getElementById("btnCetakSpjKolektif").classList.remove("hidden");
 
@@ -2215,6 +2391,7 @@
           return {
             bulan,
             config: cfg,
+            hari_libur_custom: adminLiburDates,
             profil: { id_pamong: item.id_pamong, nama: item.nama, jabatan: item.jabatan, wilayah: item.wilayah, pagu: item.pagu },
             presensi: presMap[item.id_pamong] || [],
             kinerja: kinMap[item.id_pamong] || [],
@@ -2277,8 +2454,13 @@
     if (!list.length) return alert("Klik tombol 'Tampilkan' terlebih dahulu untuk memuat rekap bulan ini!");
 
     const cfg = list[0].config || sysConfig;
-    const periodeLabel = formatBulanIndonesia(list[0].bulan);
-    const liburList = window._adminHariLiburCache || [];
+    const bulanStr = list[0].bulan;
+    const periodeLabel = formatBulanIndonesia(bulanStr);
+    const autoLibur = getLiburNasionalBulan(bulanStr).map(x => `${formatTanggalIndo(x.tanggal)} (${x.nama})`);
+    const customLibur = (window._adminHariLiburCache || [])
+      .filter(tgl => !LIBUR_NASIONAL_ID[tgl])
+      .map(tgl => `${formatTanggalIndo(tgl)} (Libur Tambahan)`);
+    const semuaKetLibur = [...autoLibur, ...customLibur];
 
     document.getElementById("dynamicPrintOrientation").innerHTML = `@page { size: A4 landscape; margin: 10mm 12mm; }`;
 
@@ -2348,8 +2530,8 @@
       </table>
 
       <div style="font-size:8.5pt;font-style:italic;margin-top:-8px;">
-        ${liburList.length
-          ? `* Keterangan Hari Libur Nasional / Cuti Bersama tercatat: ${liburList.map(formatTanggalIndo).join(", ")}.`
+        ${semuaKetLibur.length
+          ? `* Keterangan Hari Libur Nasional / Cuti Bersama tercatat: ${semuaKetLibur.join(", ")}.`
           : `* Target standar bulan berjalan: ${list[0].ringkasan.target_hari} hari kerja & ${list[0].ringkasan.target_foto} laporan foto kinerja.`}
       </div>
 
@@ -2389,11 +2571,17 @@
     if (res.status === "success") muatRekapSemuaAdmin();
   }
 
-  function gabungkanKehadiranUntukCetak(d) {
-    const mapTanggal = new Map();
+  // MENYUSUN KALENDER PENUH 1 BULAN (TGL 1 S.D. AKHIR BULAN) + BLOK MERAH LIBUR
+  function bangunKalenderSebulanUntukCetak(d) {
+    const bulanStr = d.bulan; // YYYY-MM
+    const [tahun, bulanAngka] = bulanStr.split("-").map(Number);
+    const jumlahHari = new Date(tahun, bulanAngka, 0).getDate();
+    const namaHariIndo = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const customLiburSet = new Set(d.hari_libur_custom || window._adminHariLiburCache || []);
+
+    const mapPresensi = new Map();
     (d.presensi || []).forEach(p => {
-      mapTanggal.set(p.tanggal, {
-        tanggal: p.tanggal,
+      mapPresensi.set(p.tanggal, {
         jam_masuk: p.jam_masuk ? p.jam_masuk.slice(0, 5) : "-",
         status_masuk: (p.status_masuk || "-").replace("_", " "),
         jam_pulang: p.jam_pulang ? p.jam_pulang.slice(0, 5) : "-",
@@ -2401,22 +2589,92 @@
       });
     });
 
-    // Hanya DINAS_LUAR (ACC) yang digabung ke tabel presensi harian; IZIN & SAKIT tidak masuk presensi
+    const mapDinasLuar = new Map();
+    const mapIzinSakit = new Map();
     (d.kinerja || []).forEach(k => {
       const kat = String(k.kategori || "").toUpperCase();
       if (kat === "DINAS_LUAR" && k.status_approval === "APPROVED") {
-        if (!mapTanggal.has(k.tanggal)) {
-          mapTanggal.set(k.tanggal, {
-            tanggal: k.tanggal,
-            jam_masuk: k.waktu || "-",
-            status_masuk: "DINAS LUAR",
-            jam_pulang: "-",
-            status_pulang: "-"
-          });
-        }
+        mapDinasLuar.set(k.tanggal, k.waktu || "-");
+      } else if (kat === "IZIN" || kat === "SAKIT") {
+        mapIzinSakit.set(k.tanggal, k.uraian || "Izin / Sakit");
       }
     });
-    return Array.from(mapTanggal.values()).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+
+    const hasil = [];
+    for (let day = 1; day <= jumlahHari; day++) {
+      const iso = `${bulanStr}-${String(day).padStart(2, "0")}`;
+      const dt = new Date(Date.UTC(tahun, bulanAngka - 1, day));
+      const dow = dt.getUTCDay();
+      const hariLabel = namaHariIndo[dow];
+
+      const namaLiburNas = LIBUR_NASIONAL_ID[iso];
+      const isCustomLibur = customLiburSet.has(iso);
+      const isAkhirPekan = dow === 0 || dow === 6;
+
+      if (namaLiburNas || isCustomLibur || isAkhirPekan) {
+        let ketLibur = "";
+        if (namaLiburNas) ketLibur = `LIBUR NASIONAL (${namaLiburNas})`;
+        else if (isCustomLibur) ketLibur = "LIBUR / CUTI TAMBAHAN";
+        else ketLibur = `LIBUR AKHIR PEKAN (${hariLabel.toUpperCase()})`;
+
+        hasil.push({
+          no: day,
+          tanggal: iso,
+          hari: hariLabel,
+          isLibur: true,
+          ketLibur
+        });
+        continue;
+      }
+
+      const pr = mapPresensi.get(iso);
+      if (pr) {
+        hasil.push({
+          no: day,
+          tanggal: iso,
+          hari: hariLabel,
+          isLibur: false,
+          jam_masuk: pr.jam_masuk,
+          status_masuk: pr.status_masuk,
+          jam_pulang: pr.jam_pulang,
+          status_pulang: pr.status_pulang
+        });
+      } else if (mapDinasLuar.has(iso)) {
+        hasil.push({
+          no: day,
+          tanggal: iso,
+          hari: hariLabel,
+          isLibur: false,
+          jam_masuk: mapDinasLuar.get(iso),
+          status_masuk: "DINAS LUAR (ACC)",
+          jam_pulang: "-",
+          status_pulang: "-"
+        });
+      } else if (mapIzinSakit.has(iso)) {
+        hasil.push({
+          no: day,
+          tanggal: iso,
+          hari: hariLabel,
+          isLibur: false,
+          jam_masuk: "-",
+          status_masuk: "IZIN / SAKIT",
+          jam_pulang: "-",
+          status_pulang: "-"
+        });
+      } else {
+        hasil.push({
+          no: day,
+          tanggal: iso,
+          hari: hariLabel,
+          isLibur: false,
+          jam_masuk: "-",
+          status_masuk: "-",
+          jam_pulang: "-",
+          status_pulang: "-"
+        });
+      }
+    }
+    return hasil;
   }
 
   async function cetakLaporanAdmin(d) {
@@ -2426,21 +2684,32 @@
     const r = d.ringkasan;
     const periodeLabel = formatBulanIndonesia(d.bulan);
 
-    document.getElementById("dynamicPrintOrientation").innerHTML = `@page { size: A4 portrait; margin: 14mm 15mm; }`;
+    document.getElementById("dynamicPrintOrientation").innerHTML = `@page { size: A4 portrait; margin: 11mm 14mm; }`;
 
     showLoader("Menyiapkan dokumen & foto lampiran...");
 
-    const gabunganPresensi = gabungkanKehadiranUntukCetak(d);
-    const rowsPresensi = gabunganPresensi.length ? gabunganPresensi.map((item, idx) => `
-      <tr>
-        <td style="text-align:center;">${idx + 1}</td>
-        <td style="text-align:center;">${formatTanggalIndo(item.tanggal)}</td>
-        <td style="text-align:center;">${item.jam_masuk || "-"}</td>
-        <td>${item.status_masuk || "-"}</td>
-        <td style="text-align:center;">${item.jam_pulang || "-"}</td>
-        <td>${item.status_pulang || "-"}</td>
-      </tr>
-    `).join("") : '<tr><td colspan="6" style="text-align:center;">Tidak ada data kehadiran bulan ini.</td></tr>';
+    const kalenderSebulan = bangunKalenderSebulanUntukCetak(d);
+    const rowsPresensi = kalenderSebulan.map(item => {
+      if (item.isLibur) {
+        return `
+          <tr class="p-row-libur">
+            <td style="text-align:center;">${item.no}</td>
+            <td style="text-align:center;">${formatTanggalIndo(item.tanggal)} (${item.hari.slice(0, 3)})</td>
+            <td colspan="4" style="text-align:center;letter-spacing:0.2px;">${item.ketLibur}</td>
+          </tr>
+        `;
+      }
+      return `
+        <tr>
+          <td style="text-align:center;">${item.no}</td>
+          <td style="text-align:center;">${formatTanggalIndo(item.tanggal)} (${item.hari.slice(0, 3)})</td>
+          <td style="text-align:center;">${item.jam_masuk}</td>
+          <td>${item.status_masuk}</td>
+          <td style="text-align:center;">${item.jam_pulang}</td>
+          <td>${item.status_pulang}</td>
+        </tr>
+      `;
+    }).join("");
 
     const rowsKinerja = (d.kinerja || []).length ? d.kinerja.map((item, idx) => {
       const isIzin = item.kategori === "IZIN" || item.kategori === "SAKIT";
@@ -2471,15 +2740,15 @@
         <p>Periode Bulan: <b>${periodeLabel}</b></p>
       </div>
 
-      <table style="width:100%;margin-bottom:10px;font-size:10.5pt;">
-        <tr><td style="width:150px;">Nama Pamong</td><td>: <b>${p.nama}</b></td></tr>
+      <table style="width:100%;margin-bottom:8px;font-size:10pt;">
+        <tr><td style="width:140px;">Nama Pamong</td><td>: <b>${p.nama}</b></td></tr>
         <tr><td>Jabatan / Wilayah</td><td>: ${p.jabatan} (${p.wilayah})</td></tr>
       </table>
 
-      <b>A. RINCIAN PRESENSI HARIAN & DINAS LUAR</b>
+      <b>A. RINCIAN PRESENSI HARIAN & DINAS LUAR (1 BULAN PENUH)</b>
       <table class="p-table">
         <thead>
-          <tr><th>No</th><th>Tanggal</th><th>Jam Masuk</th><th>Status Masuk</th><th>Jam Pulang</th><th>Status Pulang</th></tr>
+          <tr><th style="width:30px;">No</th><th style="width:125px;">Tanggal</th><th style="width:72px;">Jam Masuk</th><th>Status Masuk</th><th style="width:72px;">Jam Pulang</th><th>Status Pulang</th></tr>
         </thead>
         <tbody>${rowsPresensi}</tbody>
       </table>
@@ -2487,7 +2756,7 @@
       <b>B. RINCIAN KINERJA, DINAS LUAR & KETERANGAN IZIN</b>
       <table class="p-table">
         <thead>
-          <tr><th>No</th><th>Waktu</th><th>Kategori</th><th>Uraian Kegiatan</th><th>Status</th></tr>
+          <tr><th style="width:30px;">No</th><th style="width:115px;">Waktu</th><th style="width:90px;">Kategori</th><th>Uraian Kegiatan</th><th style="width:82px;">Status</th></tr>
         </thead>
         <tbody>${rowsKinerja}</tbody>
       </table>
@@ -2584,19 +2853,48 @@
 
   // KALENDER HARI LIBUR & PENGINGAT PULANG ADMIN
   function renderChipLiburAdmin() {
+    const bulanAktif = document.getElementById("adminFilterBulan").value || new Date().toISOString().slice(0, 7);
+    const autoLibur = getLiburNasionalBulan(bulanAktif);
+
+    const autoBox = document.getElementById("adminAutoLiburInfo");
+    if (autoLibur.length > 0) {
+      autoBox.innerHTML = `
+        <div style="font-size:10.5px;font-weight:700;color:#475569;margin-bottom:4px;">Libur Nasional Otomatis (${formatBulanIndonesia(bulanAktif)}):</div>
+        <div class="libur-chip-wrap" style="margin-bottom:0;">
+          ${autoLibur.map(x => `<span class="libur-chip nasional">🔒 ${formatTanggalRingkas(x.tanggal)} • ${x.nama}</span>`).join("")}
+        </div>
+      `;
+    } else {
+      autoBox.innerHTML = `<div style="font-size:10.5px;color:var(--muted);">Tidak ada tanggal merah nasional pada bulan ${formatBulanIndonesia(bulanAktif)}.</div>`;
+    }
+
     const box = document.getElementById("adminChipLiburList");
-    if (!adminLiburDates.length) {
-      box.innerHTML = `<span style="font-size:11px;color:var(--muted);">Belum ada tanggal merah ditandai untuk bulan ini.</span>`;
+    const customOnly = adminLiburDates.filter(tgl => !LIBUR_NASIONAL_ID[tgl]);
+    if (!customOnly.length) {
+      box.innerHTML = `<span style="font-size:11px;color:var(--muted);">Belum ada libur tambahan khusus yang ditambahkan.</span>`;
       return;
     }
-    box.innerHTML = adminLiburDates.map(tgl => `
+    box.innerHTML = customOnly.map(tgl => `
       <span class="libur-chip">${formatTanggalIndo(tgl)} <button type="button" onclick="hapusTanggalLiburAdmin('${tgl}')">×</button></span>
     `).join("");
+  }
+
+  async function muatLiburBulanAdmin() {
+    const res = await postApi({ action: "admin_data" });
+    if (res.status !== "success") return;
+    const cfg = res.config || {};
+    const bulanAktif = document.getElementById("adminFilterBulan").value || new Date().toISOString().slice(0, 7);
+    const saved = cfg[`HARI_LIBUR_${bulanAktif}`] ? JSON.parse(cfg[`HARI_LIBUR_${bulanAktif}`]) : [];
+    adminLiburDates = saved.filter(tgl => !LIBUR_NASIONAL_ID[tgl]);
+    renderChipLiburAdmin();
   }
 
   function tambahTanggalLiburAdmin() {
     const val = document.getElementById("inputTanggalLiburAdmin").value;
     if (!val) return alert("Pilih tanggal terlebih dahulu!");
+    if (LIBUR_NASIONAL_ID[val]) {
+      return alert(`Tanggal ${formatTanggalIndo(val)} (${LIBUR_NASIONAL_ID[val]}) sudah otomatis masuk Libur Nasional!`);
+    }
     if (!adminLiburDates.includes(val)) {
       adminLiburDates.push(val);
       adminLiburDates.sort();
@@ -2610,9 +2908,12 @@
   }
 
   async function simpanKalenderLiburAdmin() {
-    const bulan = adminLiburDates[0]?.slice(0, 7) || document.getElementById("adminFilterBulan").value || new Date().toISOString().slice(0, 7);
+    const bulan = document.getElementById("adminFilterBulan").value || new Date().toISOString().slice(0, 7);
+    const autoTgl = getLiburNasionalBulan(bulan).map(x => x.tanggal);
+    const gabunganUntukServer = [...new Set([...autoTgl, ...adminLiburDates])].sort();
+
     showLoader("Menyimpan kalender hari libur...");
-    const res = await postApi({ action: "simpan_hari_libur", bulan, tanggal_libur: adminLiburDates });
+    const res = await postApi({ action: "simpan_hari_libur", bulan, tanggal_libur: gabunganUntukServer });
     hideLoader();
     showToast(res.message, res.status !== "success");
   }
@@ -2630,7 +2931,8 @@
 
     const cfg = res.config || {};
     const bulanAktif = document.getElementById("adminFilterBulan").value || new Date().toISOString().slice(0, 7);
-    adminLiburDates = cfg[`HARI_LIBUR_${bulanAktif}`] ? JSON.parse(cfg[`HARI_LIBUR_${bulanAktif}`]) : [];
+    const saved = cfg[`HARI_LIBUR_${bulanAktif}`] ? JSON.parse(cfg[`HARI_LIBUR_${bulanAktif}`]) : [];
+    adminLiburDates = saved.filter(tgl => !LIBUR_NASIONAL_ID[tgl]);
     renderChipLiburAdmin();
 
     document.getElementById("adminListPerangkat").innerHTML = (res.pamongs || []).map(p => {
