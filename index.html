@@ -427,37 +427,32 @@
     @media print {
       body { background: #fff; padding: 0; margin: 0; }
       #appShell, #loginScreen, .modal-backdrop, .loader-overlay, .toast-box { display: none !important; }
-      #printArea { display: block !important; color: #000; font-family: 'Times New Roman', serif; font-size: 11pt; }
-      .print-sheet-wrapper { width: 100%; border-collapse: collapse; }
-      .print-sheet-wrapper > thead > tr > td,
-      .print-sheet-wrapper > tbody > tr > td,
-      .print-sheet-wrapper > tfoot > tr > td { border: none !important; padding: 0 !important; }
-      .print-sheet-wrapper > tfoot { display: table-footer-group; }
-      .p-header { text-align: center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 12px; }
-      .p-header h2 { font-size: 13pt; margin: 0; text-transform: uppercase; }
-      .p-header h3 { font-size: 14pt; margin: 2px 0; text-transform: uppercase; }
-      .p-header p { font-size: 10.5pt; margin: 0; }
-      .p-table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 9pt; }
-      .p-table th, .p-table td { border: 1px solid #000; padding: 3.5px 5px; text-align: left; }
+      #printArea { display: block !important; color: #000; font-family: 'Times New Roman', serif; font-size: 10.5pt; }
+      .p-header { text-align: center; border-bottom: 3px double #000; padding-bottom: 6px; margin-bottom: 9px; }
+      .p-header h2 { font-size: 12.5pt; margin: 0; text-transform: uppercase; }
+      .p-header h3 { font-size: 13pt; margin: 2px 0; text-transform: uppercase; }
+      .p-header p { font-size: 10pt; margin: 0; }
+      .p-section-title { font-size: 10pt; font-weight: bold; margin-top: 6px; display: block; }
+      .p-table { width: 100%; border-collapse: collapse; margin: 4px 0 10px; font-size: 8.5pt; }
+      .p-table th, .p-table td { border: 1px solid #000; padding: 2.5px 5px; text-align: left; }
+      .p-table.compact td, .p-table.compact th { padding: 1.8px 4px; font-size: 8.2pt; }
       .p-table th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; text-align: center; }
       .p-table tr { break-inside: avoid; }
       .p-row-highlight td { background: #dcfce7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: bold; }
-      .p-row-libur td { background: #fee2e2 !important; color: #991b1b !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: bold; }
+      .p-row-libur td {
+        background: #fee2e2 !important; color: #991b1b !important;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+        font-weight: bold; white-space: nowrap;
+      }
       .doc-thumb-inline {
-        width: 112px; height: 76px; object-fit: cover; border-radius: 3px;
-        border: 1px solid #64748b; display: block; margin: 1px auto;
+        width: 108px; height: 74px; object-fit: cover; border-radius: 3px;
+        border: 1px solid #475569; display: block; margin: 1px auto;
       }
-      .p-ttd { width: 100%; margin-top: 16px; text-align: center; font-size: 10pt; table-layout: fixed; break-inside: avoid; }
+      .p-ttd { width: 100%; margin-top: 14px; text-align: center; font-size: 9.5pt; table-layout: fixed; break-inside: avoid; }
       .p-ttd td { width: 33.33%; vertical-align: top; padding: 0 4px; }
-      .p-footer-bar {
-        margin-top: 8px; padding-top: 4px; border-top: 1px dashed #64748b;
-        display: flex; justify-content: space-between; align-items: center;
-        font-family: Arial, Helvetica, sans-serif; font-size: 7.5pt; color: #334155;
-      }
-      .p-footer-bar b { color: #0f172a; }
     }
   </style>
-  <style id="dynamicPrintOrientation">@page { size: A4 portrait; margin: 11mm 13mm 14mm 13mm; }</style>
+  <style id="dynamicPrintOrientation">@page { size: A4 portrait; margin: 9mm 12mm 13mm 12mm; }</style>
 </head>
 <body>
 
@@ -1158,7 +1153,6 @@
     return kerja;
   }
 
-  // Menghasilkan daftar seluruh hari libur dalam 1 bulan penuh (vertikal per baris)
   function getSemuaLiburSebulan(ymStr, customLiburList = []) {
     const [y, m] = ymStr.split("-").map(Number);
     const jmlHari = new Date(y, m, 0).getDate();
@@ -1179,7 +1173,26 @@
     return hasil;
   }
 
-  // Generator Nomor Urut Cetak & Kredit Tim SID Gulurejo (untuk Footer Tiap Halaman)
+  // Konversi signedUrl foto ke Base64 Data URL agar 100% muncul di hasil cetak PDF HP/PC
+  async function urlKeDataUrlKompres(url) {
+    if (!url) return "";
+    if (url.startsWith("data:")) return url;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return url;
+      const blob = await res.blob();
+      return await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : url);
+        reader.onerror = () => resolve(url);
+        reader.readAsDataURL(blob);
+      });
+    } catch (_e) {
+      return url;
+    }
+  }
+
+  // Generator Nomor Urut Cetak & Footer @page Bersih Satu Baris
   function getInfoRegistrasiCetak(bulanStr) {
     const keyCounter = `epamong_print_seq_${bulanStr}`;
     const nextSeq = (parseInt(localStorage.getItem(keyCounter) || "0", 10) || 0) + 1;
@@ -1206,20 +1219,21 @@
         @bottom-left {
           content: "No. Reg. Cetak: ${infoReg.noReg} • Sistem Informasi E-PAMONG • Dikembangkan oleh Tim SID Gulurejo";
           font-family: Arial, Helvetica, sans-serif;
-          font-size: 7.5pt;
+          font-size: 7pt;
           color: #475569;
           border-top: 0.5pt dashed #94a3b8;
           padding-top: 3pt;
-          width: 100%;
+          white-space: nowrap;
         }
         @bottom-right {
-          content: "Halaman " counter(page) " / " counter(pages);
+          content: "Hal. " counter(page) " / " counter(pages);
           font-family: Arial, Helvetica, sans-serif;
-          font-size: 7.5pt;
+          font-size: 7pt;
           font-weight: bold;
           color: #0f172a;
           border-top: 0.5pt dashed #94a3b8;
           padding-top: 3pt;
+          white-space: nowrap;
         }
       }
     `;
@@ -1721,7 +1735,6 @@
         const p = initJson.today_presensi;
         const dl = initJson.today_dl;
 
-        // Hanya DINAS_LUAR yang otomatis menggantikan presensi masuk setelah di-ACC Lurah
         const isDinasLuarAcc =
           (dl && dl.kategori === "DINAS_LUAR" && dl.status_approval === "APPROVED") ||
           (p && p.status_masuk === "DINAS_LUAR");
@@ -2349,7 +2362,6 @@
         badgeHariKerja.innerText = `${hariKerjaEfektif} Hari Kerja`;
         badgeHariKerja.classList.remove("hidden");
 
-        // Seluruh hari libur dalam 1 bulan penuh tersusun vertikal 1 baris per tanggal
         const semuaLiburBulanIni = getSemuaLiburSebulan(bulan, customLibur);
         const liburPanel = document.getElementById("rekapInfoLiburPamong");
         if (semuaLiburBulanIni.length > 0) {
@@ -2554,7 +2566,7 @@
     const semuaKetLibur = [...autoLibur, ...customLibur];
 
     const infoReg = getInfoRegistrasiCetak(bulanStr);
-    terapkanStyleHalamanCetak("size: A4 landscape; margin: 10mm 12mm 14mm 12mm;", infoReg);
+    terapkanStyleHalamanCetak("size: A4 landscape; margin: 9mm 11mm 13mm 11mm;", infoReg);
 
     let totalPagu = 0;
     let totalTerima = 0;
@@ -2586,86 +2598,68 @@
 
     const printEl = document.getElementById("printArea");
     printEl.innerHTML = `
-      <table class="print-sheet-wrapper">
-        <tbody>
+      <div class="p-header">
+        <h2>${cfg.NAMA_INSTANSI || "PEMERINTAH KALURAHAN GULUREJO"}</h2>
+        <p>${cfg.KAPANEWON_KAB || "Kapanewon Lendah, Kabupaten Kulon Progo"}</p>
+        <h3>DAFTAR REKAPITULASI KEHADIRAN, KINERJA & PENERIMAAN TUNJANGAN KINERJA PAMONG</h3>
+        <p>Periode Bulan: <b>${periodeLabel}</b></p>
+      </div>
+
+      <table class="p-table" style="font-size:8.5pt;">
+        <thead>
           <tr>
-            <td>
-              <div class="p-header">
-                <h2>${cfg.NAMA_INSTANSI || "PEMERINTAH KALURAHAN GULUREJO"}</h2>
-                <p>${cfg.KAPANEWON_KAB || "Kapanewon Lendah, Kabupaten Kulon Progo"}</p>
-                <h3>DAFTAR REKAPITULASI KEHADIRAN, KINERJA & PENERIMAAN TUNJANGAN KINERJA PAMONG</h3>
-                <p>Periode Bulan: <b>${periodeLabel}</b></p>
-              </div>
-
-              <table class="p-table" style="font-size:8.5pt;">
-                <thead>
-                  <tr>
-                    <th style="width:26px;">No</th>
-                    <th>Nama Pamong</th>
-                    <th>Jabatan / Wilayah</th>
-                    <th style="width:42px;">Msk<br/>(25%)</th>
-                    <th style="width:42px;">Plg<br/>(25%)</th>
-                    <th style="width:36px;">DL</th>
-                    <th style="width:40px;">Iz/Sk</th>
-                    <th style="width:46px;">Foto<br/>(50%)</th>
-                    <th style="width:52px;">Capaian<br/>(%)</th>
-                    <th style="width:82px;">Pagu (Rp)</th>
-                    <th style="width:88px;">Diterima (Rp)</th>
-                    <th style="width:100px;">Tanda Tangan</th>
-                  </tr>
-                </thead>
-                <tbody>${rowsHtml}</tbody>
-                <tfoot>
-                  <tr class="p-row-highlight">
-                    <td colspan="9" style="text-align:right;">JUMLAH TOTAL</td>
-                    <td style="text-align:right;">Rp ${totalPagu.toLocaleString("id-ID")}</td>
-                    <td style="text-align:right;">Rp ${totalTerima.toLocaleString("id-ID")}</td>
-                    <td></td>
-                  </tr>
-                </tfoot>
-              </table>
-
-              <div style="font-size:8.5pt;font-style:italic;margin-top:-8px;">
-                ${semuaKetLibur.length
-                  ? `* Keterangan Hari Libur Nasional / Cuti Bersama tercatat: ${semuaKetLibur.join(", ")}.`
-                  : `* Target standar bulan berjalan: ${list[0].ringkasan.target_hari} hari kerja & ${list[0].ringkasan.target_foto} laporan foto kinerja.`}
-              </div>
-
-              <table class="p-ttd" style="margin-top:14px;">
-                <tr>
-                  <td>
-                    Mengetahui,<br/>
-                    Lurah Gulurejo
-                    <br/><br/><br/><br/>
-                    <u><b>${cfg.NAMA_LURAH || "BEJASANTOSA"}</b></u>
-                  </td>
-                  <td>
-                    Telah Diverifikasi,<br/>
-                    ${cfg.JABATAN_TTD_KANAN || "Carik Gulurejo"}
-                    <br/><br/><br/><br/>
-                    <u><b>${cfg.NAMA_TTD_KANAN || "WAHYU WIDAYAT"}</b></u>
-                  </td>
-                  <td>
-                    Gulurejo, ..........................<br/>
-                    Danarta Kalurahan Gulurejo
-                    <br/><br/><br/><br/>
-                    <u><b>( ........................................ )</b></u>
-                  </td>
-                </tr>
-              </table>
-            </td>
+            <th style="width:26px;">No</th>
+            <th>Nama Pamong</th>
+            <th>Jabatan / Wilayah</th>
+            <th style="width:42px;">Msk<br/>(25%)</th>
+            <th style="width:42px;">Plg<br/>(25%)</th>
+            <th style="width:36px;">DL</th>
+            <th style="width:40px;">Iz/Sk</th>
+            <th style="width:46px;">Foto<br/>(50%)</th>
+            <th style="width:52px;">Capaian<br/>(%)</th>
+            <th style="width:82px;">Pagu (Rp)</th>
+            <th style="width:88px;">Diterima (Rp)</th>
+            <th style="width:100px;">Tanda Tangan</th>
           </tr>
-        </tbody>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
         <tfoot>
-          <tr>
-            <td>
-              <div class="p-footer-bar">
-                <span>No. Reg. Cetak: <b>${infoReg.noReg}</b> • Dicetak: ${infoReg.tglCetak}</span>
-                <span>Sistem Informasi <b>E-PAMONG</b> • Dikembangkan oleh <b>Tim SID Gulurejo</b></span>
-              </div>
-            </td>
+          <tr class="p-row-highlight">
+            <td colspan="9" style="text-align:right;">JUMLAH TOTAL</td>
+            <td style="text-align:right;">Rp ${totalPagu.toLocaleString("id-ID")}</td>
+            <td style="text-align:right;">Rp ${totalTerima.toLocaleString("id-ID")}</td>
+            <td></td>
           </tr>
         </tfoot>
+      </table>
+
+      <div style="font-size:8.5pt;font-style:italic;margin-top:-6px;">
+        ${semuaKetLibur.length
+          ? `* Keterangan Hari Libur Nasional / Cuti Bersama tercatat: ${semuaKetLibur.join(", ")}.`
+          : `* Target standar bulan berjalan: ${list[0].ringkasan.target_hari} hari kerja & ${list[0].ringkasan.target_foto} laporan foto kinerja.`}
+      </div>
+
+      <table class="p-ttd" style="margin-top:14px;">
+        <tr>
+          <td>
+            Mengetahui,<br/>
+            Lurah Gulurejo
+            <br/><br/><br/><br/>
+            <u><b>${cfg.NAMA_LURAH || "BEJASANTOSA"}</b></u>
+          </td>
+          <td>
+            Telah Diverifikasi,<br/>
+            ${cfg.JABATAN_TTD_KANAN || "Carik Gulurejo"}
+            <br/><br/><br/><br/>
+            <u><b>${cfg.NAMA_TTD_KANAN || "WAHYU WIDAYAT"}</b></u>
+          </td>
+          <td>
+            Gulurejo, ..........................<br/>
+            Danarta Kalurahan Gulurejo
+            <br/><br/><br/><br/>
+            <u><b>( ........................................ )</b></u>
+          </td>
+        </tr>
       </table>
     `;
 
@@ -2723,9 +2717,9 @@
 
       if (namaLiburNas || isCustomLibur || isAkhirPekan) {
         let ketLibur = "";
-        if (namaLiburNas) ketLibur = `LIBUR NASIONAL (${namaLiburNas})`;
+        if (namaLiburNas) ketLibur = `LIBUR NASIONAL • ${namaLiburNas}`;
         else if (isCustomLibur) ketLibur = "LIBUR / CUTI TAMBAHAN";
-        else ketLibur = `LIBUR AKHIR PEKAN (${hariLabel.toUpperCase()})`;
+        else ketLibur = `LIBUR AKHIR PEKAN • ${hariLabel.toUpperCase()}`;
 
         hasil.push({
           no: day,
@@ -2795,9 +2789,17 @@
     const periodeLabel = formatBulanIndonesia(d.bulan);
 
     const infoReg = getInfoRegistrasiCetak(d.bulan);
-    terapkanStyleHalamanCetak("size: A4 portrait; margin: 11mm 13mm 14mm 13mm;", infoReg);
+    terapkanStyleHalamanCetak("size: A4 portrait; margin: 9mm 12mm 13mm 12mm;", infoReg);
 
-    showLoader("Menyiapkan dokumen & foto dokumentasi...");
+    showLoader("Menyiapkan dokumen & mengunduh foto bukti...");
+
+    // Preload semua foto bukti menjadi Data URL agar 100% muncul di PDF cetak HP/PC
+    const kinerjaDenganFotoLokal = await Promise.all(
+      (d.kinerja || []).map(async (item) => ({
+        ...item,
+        foto_data_url: item.foto_url ? await urlKeDataUrlKompres(item.foto_url) : ""
+      }))
+    );
 
     const kalenderSebulan = bangunKalenderSebulanUntukCetak(d);
     const rowsPresensi = kalenderSebulan.map(item => {
@@ -2823,11 +2825,11 @@
     }).join("");
 
     // Kolom kanan Tabel B langsung menampilkan foto bukti kegiatan (menggantikan kolom Status)
-    const rowsKinerja = (d.kinerja || []).length ? d.kinerja.map((item, idx) => {
+    const rowsKinerja = kinerjaDenganFotoLokal.length ? kinerjaDenganFotoLokal.map((item, idx) => {
       const isIzin = item.kategori === "IZIN" || item.kategori === "SAKIT";
       const katLabel = isIzin ? "IZIN / SAKIT" : item.kategori.replace("_", " ");
-      const dokCell = item.foto_url
-        ? `<img src="${item.foto_url}" class="doc-thumb-inline" />`
+      const dokCell = item.foto_data_url
+        ? `<img src="${item.foto_data_url}" class="doc-thumb-inline" />`
         : `<span style="color:#64748b;font-size:8.5pt;">-</span>`;
 
       return `
@@ -2836,130 +2838,112 @@
           <td style="text-align:center;vertical-align:middle;">${formatTanggalIndo(item.tanggal)}<br/>${item.waktu || ""}</td>
           <td style="text-align:center;vertical-align:middle;">${katLabel}</td>
           <td style="vertical-align:middle;">${item.uraian}</td>
-          <td style="text-align:center;vertical-align:middle;padding:3px;">${dokCell}</td>
+          <td style="text-align:center;vertical-align:middle;padding:2.5px;">${dokCell}</td>
         </tr>
       `;
     }).join("") : '<tr><td colspan="5" style="text-align:center;">Tidak ada laporan kegiatan bulan ini.</td></tr>';
 
     const printEl = document.getElementById("printArea");
     printEl.innerHTML = `
-      <table class="print-sheet-wrapper">
-        <tbody>
+      <div class="p-header">
+        <h2>${cfg.NAMA_INSTANSI || "PEMERINTAH KALURAHAN GULUREJO"}</h2>
+        <p>${cfg.KAPANEWON_KAB || "Kapanewon Lendah, Kabupaten Kulon Progo"}</p>
+        <h3>REKAP PRESENSI DAN LAPORAN KINERJA PAMONG</h3>
+        <p>Periode Bulan: <b>${periodeLabel}</b></p>
+      </div>
+
+      <table style="width:100%;margin-bottom:6px;font-size:9.5pt;">
+        <tr><td style="width:130px;">Nama Pamong</td><td>: <b>${p.nama}</b></td></tr>
+        <tr><td>Jabatan / Wilayah</td><td>: ${p.jabatan} (${p.wilayah})</td></tr>
+      </table>
+
+      <span class="p-section-title">A. RINCIAN PRESENSI HARIAN & DINAS LUAR (1 BULAN PENUH)</span>
+      <table class="p-table compact">
+        <thead>
+          <tr><th style="width:28px;">No</th><th style="width:118px;">Tanggal</th><th style="width:64px;">Jam Masuk</th><th>Status Masuk</th><th style="width:64px;">Jam Pulang</th><th>Status Pulang</th></tr>
+        </thead>
+        <tbody>${rowsPresensi}</tbody>
+      </table>
+
+      <span class="p-section-title">B. RINCIAN KINERJA, DINAS LUAR & KETERANGAN IZIN</span>
+      <table class="p-table">
+        <thead>
           <tr>
-            <td>
-              <div class="p-header">
-                <h2>${cfg.NAMA_INSTANSI || "PEMERINTAH KALURAHAN GULUREJO"}</h2>
-                <p>${cfg.KAPANEWON_KAB || "Kapanewon Lendah, Kabupaten Kulon Progo"}</p>
-                <h3>REKAP PRESENSI DAN LAPORAN KINERJA PAMONG</h3>
-                <p>Periode Bulan: <b>${periodeLabel}</b></p>
-              </div>
-
-              <table style="width:100%;margin-bottom:8px;font-size:10pt;">
-                <tr><td style="width:140px;">Nama Pamong</td><td>: <b>${p.nama}</b></td></tr>
-                <tr><td>Jabatan / Wilayah</td><td>: ${p.jabatan} (${p.wilayah})</td></tr>
-              </table>
-
-              <b>A. RINCIAN PRESENSI HARIAN & DINAS LUAR (1 BULAN PENUH)</b>
-              <table class="p-table">
-                <thead>
-                  <tr><th style="width:30px;">No</th><th style="width:122px;">Tanggal</th><th style="width:68px;">Jam Masuk</th><th>Status Masuk</th><th style="width:68px;">Jam Pulang</th><th>Status Pulang</th></tr>
-                </thead>
-                <tbody>${rowsPresensi}</tbody>
-              </table>
-
-              <b>B. RINCIAN KINERJA, DINAS LUAR & KETERANGAN IZIN</b>
-              <table class="p-table">
-                <thead>
-                  <tr>
-                    <th style="width:28px;">No</th>
-                    <th style="width:82px;">Waktu</th>
-                    <th style="width:82px;">Kategori</th>
-                    <th>Uraian Kegiatan</th>
-                    <th style="width:124px;">Dokumentasi</th>
-                  </tr>
-                </thead>
-                <tbody>${rowsKinerja}</tbody>
-              </table>
-
-              <b>C. RINGKASAN PERHITUNGAN TUNJANGAN KINERJA</b>
-              <table class="p-table">
-                <tr>
-                  <td style="width:48%;">Presensi Masuk Tepat Waktu + Dinas Luar (ACC)</td>
-                  <td>${r.masuk_sah} dari ${r.target_hari} hari kerja (DL: ${r.dinas_luar}x${r.izin_sakit ? `, Catatan Izin/Sakit: ${r.izin_sakit}x` : ""})</td>
-                </tr>
-                <tr>
-                  <td>Skor Komponen Masuk (Maks 25%)</td>
-                  <td>${r.skor_masuk}%</td>
-                </tr>
-                <tr>
-                  <td>Presensi Pulang Tepat Waktu</td>
-                  <td>${r.pulang_sah} dari ${r.target_hari} hari kerja</td>
-                </tr>
-                <tr>
-                  <td>Skor Komponen Pulang (Maks 25%)</td>
-                  <td>${r.skor_pulang}%</td>
-                </tr>
-                <tr>
-                  <td><b>Total Skor Komponen Presensi (Maks 50%)</b></td>
-                  <td><b>${r.skor_presensi}%</b></td>
-                </tr>
-                <tr>
-                  <td>Capaian Foto Status Kinerja</td>
-                  <td>${r.capaian_foto} dari ${r.target_foto} foto</td>
-                </tr>
-                <tr>
-                  <td><b>Skor Komponen Kinerja (Maks 50%)</b></td>
-                  <td><b>${r.skor_kinerja}%</b></td>
-                </tr>
-                <tr>
-                  <th>TOTAL PERSENTASE TUNJANGAN KINERJA</th>
-                  <th>${r.total_persen}%</th>
-                </tr>
-                <tr>
-                  <td>Pagu Tunjangan Bulanan</td>
-                  <td style="text-align:right;">Rp ${Number(p.pagu || 0).toLocaleString("id-ID")}</td>
-                </tr>
-                <tr class="p-row-highlight">
-                  <td>NOMINAL TUNJANGAN DITERIMA</td>
-                  <td style="text-align:right;">Rp ${Number(r.nominal_terima).toLocaleString("id-ID")}</td>
-                </tr>
-              </table>
-
-              <table class="p-ttd">
-                <tr>
-                  <td>
-                    Mengetahui,<br/>
-                    Lurah Gulurejo
-                    <br/><br/><br/><br/>
-                    <u><b>${cfg.NAMA_LURAH || "BEJASANTOSA"}</b></u>
-                  </td>
-                  <td>
-                    Menyetujui,<br/>
-                    ${cfg.JABATAN_TTD_KANAN || "Sekretaris Kalurahan"}
-                    <br/><br/><br/><br/>
-                    <u><b>${cfg.NAMA_TTD_KANAN || "WAHYU WIDAYAT"}</b></u>
-                  </td>
-                  <td>
-                    Gulurejo, ..........................<br/>
-                    Pamong Kalurahan
-                    <br/><br/><br/><br/>
-                    <u><b>${p.nama}</b></u>
-                  </td>
-                </tr>
-              </table>
-            </td>
+            <th style="width:28px;">No</th>
+            <th style="width:80px;">Waktu</th>
+            <th style="width:80px;">Kategori</th>
+            <th>Uraian Kegiatan</th>
+            <th style="width:120px;">Dokumentasi</th>
           </tr>
-        </tbody>
-        <tfoot>
-          <tr>
-            <td>
-              <div class="p-footer-bar">
-                <span>No. Reg. Cetak: <b>${infoReg.noReg}</b> • Dicetak: ${infoReg.tglCetak}</span>
-                <span>Sistem Informasi <b>E-PAMONG</b> • Dikembangkan oleh <b>Tim SID Gulurejo</b></span>
-              </div>
-            </td>
-          </tr>
-        </tfoot>
+        </thead>
+        <tbody>${rowsKinerja}</tbody>
+      </table>
+
+      <span class="p-section-title">C. RINGKASAN PERHITUNGAN TUNJANGAN KINERJA</span>
+      <table class="p-table">
+        <tr>
+          <td style="width:48%;">Presensi Masuk Tepat Waktu + Dinas Luar (ACC)</td>
+          <td>${r.masuk_sah} dari ${r.target_hari} hari kerja (DL: ${r.dinas_luar}x${r.izin_sakit ? `, Catatan Izin/Sakit: ${r.izin_sakit}x` : ""})</td>
+        </tr>
+        <tr>
+          <td>Skor Komponen Masuk (Maks 25%)</td>
+          <td>${r.skor_masuk}%</td>
+        </tr>
+        <tr>
+          <td>Presensi Pulang Tepat Waktu</td>
+          <td>${r.pulang_sah} dari ${r.target_hari} hari kerja</td>
+        </tr>
+        <tr>
+          <td>Skor Komponen Pulang (Maks 25%)</td>
+          <td>${r.skor_pulang}%</td>
+        </tr>
+        <tr>
+          <td><b>Total Skor Komponen Presensi (Maks 50%)</b></td>
+          <td><b>${r.skor_presensi}%</b></td>
+        </tr>
+        <tr>
+          <td>Capaian Foto Status Kinerja</td>
+          <td>${r.capaian_foto} dari ${r.target_foto} foto</td>
+        </tr>
+        <tr>
+          <td><b>Skor Komponen Kinerja (Maks 50%)</b></td>
+          <td><b>${r.skor_kinerja}%</b></td>
+        </tr>
+        <tr>
+          <th>TOTAL PERSENTASE TUNJANGAN KINERJA</th>
+          <th>${r.total_persen}%</th>
+        </tr>
+        <tr>
+          <td>Pagu Tunjangan Bulanan</td>
+          <td style="text-align:right;">Rp ${Number(p.pagu || 0).toLocaleString("id-ID")}</td>
+        </tr>
+        <tr class="p-row-highlight">
+          <td>NOMINAL TUNJANGAN DITERIMA</td>
+          <td style="text-align:right;">Rp ${Number(r.nominal_terima).toLocaleString("id-ID")}</td>
+        </tr>
+      </table>
+
+      <table class="p-ttd">
+        <tr>
+          <td>
+            Mengetahui,<br/>
+            Lurah Gulurejo
+            <br/><br/><br/><br/>
+            <u><b>${cfg.NAMA_LURAH || "BEJASANTOSA"}</b></u>
+          </td>
+          <td>
+            Menyetujui,<br/>
+            ${cfg.JABATAN_TTD_KANAN || "Sekretaris Kalurahan"}
+            <br/><br/><br/><br/>
+            <u><b>${cfg.NAMA_TTD_KANAN || "WAHYU WIDAYAT"}</b></u>
+          </td>
+          <td>
+            Gulurejo, ..........................<br/>
+            Pamong Kalurahan
+            <br/><br/><br/><br/>
+            <u><b>${p.nama}</b></u>
+          </td>
+        </tr>
       </table>
     `;
 
@@ -2968,7 +2952,7 @@
       if (img.complete) return resolve();
       img.onload = resolve;
       img.onerror = resolve;
-      setTimeout(resolve, 6000);
+      setTimeout(resolve, 4000);
     })));
 
     hideLoader();
