@@ -1695,8 +1695,10 @@
         serverDateIso = initJson.server_date || new Date().toISOString().slice(0, 10);
         updateStatusJarakHeader();
 
-        if (r === "LURAH" || r === "ADMIN") {
+        if (r === "LURAH") {
           updateBadgePendingLurah(initJson.pending_approval_count || 0);
+        } else {
+          updateBadgePendingLurah(0);
         }
 
         const me = pamongListCache.find(x => x.id_pamong === currentUser.id_pamong);
@@ -2419,9 +2421,11 @@
   // PANEL ADMIN, ACC LURAH & CETAK PDF A4
   async function muatPanelAdminAwal() {
     const r = currentUser.role;
-    if (r === "LURAH" || r === "ADMIN") {
+    if (r === "LURAH") {
       document.getElementById("cardApprovalLurah").classList.remove("hidden");
       muatApprovalLurah();
+    } else {
+      document.getElementById("cardApprovalLurah").classList.add("hidden");
     }
     if (r === "ADMIN" || r === "ADMIN_ONLY") {
       document.getElementById("cardLiburDanCronAdmin").classList.remove("hidden");
@@ -2463,7 +2467,12 @@
 
   async function prosesAccLurah(id_laporan, status_approval) {
     showLoader("Memproses persetujuan...");
-    const res = await postApi({ action: "approve_izin", id_laporan, status_approval });
+    const res = await postApi({
+      action: "approve_izin",
+      id_laporan,
+      status_approval,
+      approver_id: currentUser.id_pamong
+    });
     hideLoader();
     showToast(res.message, res.status !== "success");
     if (res.status === "success") {
@@ -2829,7 +2838,6 @@
       `;
     }).join("");
 
-    // Kolom Waktu (88px) & Kategori (86px) dikunci lebarnya agar tanggal tidak terpotong turun baris
     const rowsKinerja = kinerjaDenganFotoLokal.length ? kinerjaDenganFotoLokal.map((item, idx) => {
       const isIzin = item.kategori === "IZIN" || item.kategori === "SAKIT";
       const katLabel = isIzin ? "IZIN / SAKIT" : item.kategori.replace("_", " ");
