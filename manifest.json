@@ -1,17 +1,22 @@
 {
-  "id": "/E-PAMONG-V4/",
   "name": "E-Pamong Kalurahan Gulurejo",
   "short_name": "E-Pamong",
-  "description": "Sistem Presensi, Kinerja & Persuratan Digital Pemerintah Kalurahan Gulurejo",
-  "start_url": "/E-PAMONG-V4/index.html",
+  "description": "Sistem Presensi & Laporan Kinerja Pamong Kalurahan Gulurejo",
+  "start_url": "/E-PAMONG-V4/",
   "scope": "/E-PAMONG-V4/",
   "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "orientation": "portrait",
-  "background_color": "#042f2e",
-  "theme_color": "#064e3b",
   "icons": [
     {
-      "src": "/E-PAMONG-V4/icon-epamong.png",
+      "src": "icon-epamong.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-epamong.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
