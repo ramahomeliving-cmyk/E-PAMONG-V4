@@ -501,7 +501,7 @@
       </div>
 
       <!-- BANNER INSTALL PWA -->
-      <div id="pwaLoginBanner" class="hidden" style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div id="pwaLoginBanner" style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div style="font-size:11px;color:#064e3b;">
           <b>📲 Pasang di Layar Depan HP</b><br/>Akses cepat seperti aplikasi resmi.
         </div>
@@ -541,7 +541,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="btnInstallHeader" class="btn-header-pill hidden" onclick="installPWA()" title="Install ke HP">📲 App</button>
+        <button id="btnInstallHeader" class="btn-header-pill" onclick="installPWA()" title="Install ke HP">📲 App</button>
         <button class="btn-header-pill" onclick="bukaModalGantiPin()" title="Ganti PIN Login">🔑 PIN</button>
         <button class="btn-header-pill" onclick="logoutAkun()">Keluar</button>
       </div>
@@ -1289,24 +1289,47 @@
     });
   }
 
+  const isStandaloneApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    document.getElementById("pwaLoginBanner")?.classList.remove("hidden");
-    document.getElementById("btnInstallHeader")?.classList.remove("hidden");
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    const b1 = document.getElementById("pwaLoginBanner");
+    const b2 = document.getElementById("btnInstallHeader");
+    if (b1) b1.style.display = "none";
+    if (b2) b2.style.display = "none";
+    showToast("Aplikasi E-Pamong berhasil dipasang di HP!");
   });
 
   async function installPWA() {
-    if (!deferredPrompt) {
-      return showToast("Ketuk ikon menu (⋮) di pojok kanan atas browser lalu pilih 'Tambahkan ke layar utama'.");
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        const b1 = document.getElementById("pwaLoginBanner");
+        const b2 = document.getElementById("btnInstallHeader");
+        if (b1) b1.style.display = "none";
+        if (b2) b2.style.display = "none";
+      }
+      deferredPrompt = null;
+      return;
     }
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === "accepted") {
-      document.getElementById("pwaLoginBanner")?.classList.add("hidden");
-      document.getElementById("btnInstallHeader")?.classList.add("hidden");
+
+    const ua = navigator.userAgent || "";
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const isWA = /WhatsApp/i.test(ua);
+
+    if (isWA) {
+      showToast("Anda membuka dari WhatsApp. Ketuk menu (⋮) kanan atas → 'Buka di Chrome', lalu pasang aplikasi.");
+    } else if (isIOS) {
+      showToast("Di Safari iPhone: ketuk ikon Bagikan (kotak panah atas) → pilih 'Tambah ke Layar Utama'.");
+    } else {
+      showToast("Ketuk menu titik tiga (⋮) di pojok kanan atas Chrome → pilih 'Tambahkan ke layar utama' atau 'Instal aplikasi'.");
     }
-    deferredPrompt = null;
   }
 
   async function postApi(payload) {
@@ -1336,6 +1359,13 @@
   }
 
   window.addEventListener("DOMContentLoaded", async () => {
+    if (isStandaloneApp) {
+      const b1 = document.getElementById("pwaLoginBanner");
+      const b2 = document.getElementById("btnInstallHeader");
+      if (b1) b1.style.display = "none";
+      if (b2) b2.style.display = "none";
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const fotoLapId = urlParams.get("foto");
     if (fotoLapId) {
