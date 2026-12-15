@@ -975,7 +975,7 @@
       </div>
 
       <div id="cardPengaturanAdmin" class="card hidden">
-        <div class="card-title"><span>Pengaturan Jam & Radius Kantor</span></div>
+        <div class="card-title"><span>Pengaturan Jam, Radius & Target Kinerja</span></div>
         <div class="form-group">
           <label>Jam Masuk Maksimal (Tepat Waktu)</label>
           <input type="time" id="cfgJamMasuk" />
@@ -988,6 +988,33 @@
           <label>Radius Toleransi Kantor (Meter)</label>
           <input type="number" id="cfgRadius" />
         </div>
+
+        <div style="border-top:1px dashed var(--border);margin:14px 0 12px;padding-top:12px;">
+          <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:10px;">📸 Target Foto Status Kinerja per Bulan</div>
+          <div class="status-grid" style="margin-bottom:0;">
+            <div class="form-group">
+              <label>Target Lurah</label>
+              <input type="number" id="cfgTargetLurah" min="1" />
+            </div>
+            <div class="form-group">
+              <label>Target Carik</label>
+              <input type="number" id="cfgTargetCarik" min="1" />
+            </div>
+            <div class="form-group">
+              <label>Target Kasi / Kaur</label>
+              <input type="number" id="cfgTargetKasiKaur" min="1" />
+            </div>
+            <div class="form-group">
+              <label>Target Dukuh</label>
+              <input type="number" id="cfgTargetDukuh" min="1" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Target Staf / THD</label>
+            <input type="number" id="cfgTargetStaf" min="1" />
+          </div>
+        </div>
+
         <button class="btn btn-success" onclick="simpanPengaturanAdmin()">Simpan Perubahan Pengaturan</button>
       </div>
     </section>
@@ -1784,6 +1811,11 @@
         document.getElementById("cfgJamMasuk").value = sysConfig.JAM_MASUK_MAKS || "07:30";
         document.getElementById("cfgJamPulang").value = sysConfig.JAM_PULANG_MIN || "15:30";
         document.getElementById("cfgRadius").value = sysConfig.RADIUS_MAKS_METER || "150";
+        document.getElementById("cfgTargetLurah").value = sysConfig.TARGET_FOTO_LURAH || "20";
+        document.getElementById("cfgTargetCarik").value = sysConfig.TARGET_FOTO_CARIK || "50";
+        document.getElementById("cfgTargetKasiKaur").value = sysConfig.TARGET_FOTO_KASI_KAUR || "40";
+        document.getElementById("cfgTargetDukuh").value = sysConfig.TARGET_FOTO_DUKUH || "30";
+        document.getElementById("cfgTargetStaf").value = sysConfig.TARGET_FOTO_STAF || "20";
         document.getElementById("badgeTanggal").innerText = formatTanggalIndo(serverDateIso);
 
         const ymServer = serverDateIso.slice(0, 7);
@@ -1900,10 +1932,11 @@
         if (myRec) {
           const totalMsk = myRec.hadir_masuk + myRec.dinas_luar;
           const totalPlg = myRec.hadir_pulang;
+          const targetFotoSaya = myRec.target_foto || 30;
           document.getElementById("berandaProgressCard").classList.remove("hidden");
           document.getElementById("berandaPersenText").innerText = `${myRec.persen_tukin}%`;
           document.getElementById("berandaProgressFill").style.width = `${Math.min(100, myRec.persen_tukin)}%`;
-          document.getElementById("berandaSubStat").innerText = `Msk: ${totalMsk} hr • Plg: ${totalPlg} hr • Foto: ${myRec.foto_kinerja}`;
+          document.getElementById("berandaSubStat").innerText = `Msk: ${totalMsk} hr • Plg: ${totalPlg} hr • Foto: ${myRec.foto_kinerja}/${targetFotoSaya}`;
         }
       }
     } catch (e) {
@@ -2445,7 +2478,7 @@
     hideLoader();
   }
 
-  // REKAP BULANAN PAMONG
+  // REKAP BULANAN PAMONG (TARGET FOTO BERJENJANG PER JABATAN)
   async function muatRekapBulanan(targetId = null) {
     const idPamong = targetId || currentUser.id_pamong;
     const bulan = document.getElementById("filterBulanRekap").value;
@@ -2474,17 +2507,18 @@
 
         const cfg = json.config || {};
         const targetHari = Number(cfg.TARGET_HARI_KERJA || 20);
-        const targetFoto = Number(cfg.TARGET_FOTO_KINERJA || 30);
+        const defaultTargetFoto = Number(cfg.TARGET_FOTO_KINERJA || 30);
         const r = (json.rekap || []).find(x => x.id_pamong === idPamong) || {
-          hadir_masuk: 0, hadir_pulang: 0, dinas_luar: 0, izin_sakit: 0, foto_kinerja: 0, persen_tukin: 0, nominal_tukin: 0
+          hadir_masuk: 0, hadir_pulang: 0, dinas_luar: 0, izin_sakit: 0, foto_kinerja: 0, target_foto: defaultTargetFoto, persen_tukin: 0, nominal_tukin: 0
         };
 
+        const targetFotoPamong = Number(r.target_foto || defaultTargetFoto);
         const masukSah = r.hadir_masuk + r.dinas_luar;
         const pulangSah = r.hadir_pulang;
         const skorMasuk = Math.min(25, Math.round((masukSah / targetHari) * 25 * 100) / 100);
         const skorPulang = Math.min(25, Math.round((pulangSah / targetHari) * 25 * 100) / 100);
         const skorPres = Math.round((skorMasuk + skorPulang) * 100) / 100;
-        const skorKin = Math.min(50, Math.round((r.foto_kinerja / targetFoto) * 50 * 100) / 100);
+        const skorKin = Math.min(50, Math.round((r.foto_kinerja / targetFotoPamong) * 50 * 100) / 100);
 
         document.getElementById("rkMasuk").innerText = `${masukSah} / ${targetHari} hari`;
         document.getElementById("rkSkorMasuk").innerText = `Skor: ${skorMasuk}%`;
@@ -2496,7 +2530,7 @@
         if (r.dinas_luar > 0) extra.push(`${r.dinas_luar} DL`);
         document.getElementById("rkKetPres").innerText = `Msk ${skorMasuk}% + Plg ${skorPulang}%` + (extra.length ? ` (+${extra.join(", ")})` : "");
 
-        document.getElementById("rkFoto").innerText = `${r.foto_kinerja} / ${targetFoto} foto`;
+        document.getElementById("rkFoto").innerText = `${r.foto_kinerja} / ${targetFotoPamong} foto`;
         document.getElementById("rkSkorKin").innerText = `Skor: ${skorKin}%`;
         document.getElementById("rkNominal").innerText = "Rp " + Number(r.nominal_tukin).toLocaleString("id-ID");
         document.getElementById("rkTotalPersen").innerText = `Capaian: ${r.persen_tukin}%`;
@@ -2579,7 +2613,7 @@
       if (json.status === "success") {
         const cfg = json.config || {};
         const targetHari = Number(cfg.TARGET_HARI_KERJA || 20);
-        const targetFoto = Number(cfg.TARGET_FOTO_KINERJA || 30);
+        const defaultTargetFoto = Number(cfg.TARGET_FOTO_KINERJA || 30);
         const presMap = json.presensi_map || {};
         const kinMap = json.kinerja_map || {};
         window._adminHariLiburCache = json.hari_libur || [];
@@ -2590,12 +2624,13 @@
 
         window._adminRekapCache = (json.rekap || []).map(item => {
           const izinSakit = item.izin_sakit || 0;
+          const targetFotoPamong = Number(item.target_foto || defaultTargetFoto);
           const masukSah = item.hadir_masuk + item.dinas_luar;
           const pulangSah = item.hadir_pulang;
           const skorMasuk = Math.min(25, Math.round((masukSah / targetHari) * 25 * 100) / 100);
           const skorPulang = Math.min(25, Math.round((pulangSah / targetHari) * 25 * 100) / 100);
           const skorPres = Math.round((skorMasuk + skorPulang) * 100) / 100;
-          const skorKin = Math.min(50, Math.round((item.foto_kinerja / targetFoto) * 50 * 100) / 100);
+          const skorKin = Math.min(50, Math.round((item.foto_kinerja / targetFotoPamong) * 50 * 100) / 100);
           return {
             bulan,
             config: cfg,
@@ -2607,7 +2642,7 @@
               masuk_sah: masukSah, pulang_sah: pulangSah, target_hari: targetHari,
               dinas_luar: item.dinas_luar, izin_sakit: izinSakit, terlambat_masuk: 0, pulang_cepat: 0,
               skor_masuk: skorMasuk, skor_pulang: skorPulang, skor_presensi: skorPres,
-              capaian_foto: item.foto_kinerja, target_foto: targetFoto, skor_kinerja: skorKin,
+              capaian_foto: item.foto_kinerja, target_foto: targetFotoPamong, skor_kinerja: skorKin,
               total_persen: item.persen_tukin, nominal_terima: item.nominal_tukin
             }
           };
@@ -2618,7 +2653,7 @@
             <div>
               <div style="font-size:13px;font-weight:700;">${item.profil.nama}</div>
               <div style="font-size:11px;color:var(--muted);">
-                Msk: ${item.ringkasan.masuk_sah} hr (${item.ringkasan.skor_masuk}%) | Plg: ${item.ringkasan.pulang_sah} hr (${item.ringkasan.skor_pulang}%) | Foto: ${item.ringkasan.capaian_foto} | Total: <b>${item.ringkasan.total_persen}%</b> (Rp ${Number(item.ringkasan.nominal_terima).toLocaleString("id-ID")})
+                Msk: ${item.ringkasan.masuk_sah} hr (${item.ringkasan.skor_masuk}%) | Plg: ${item.ringkasan.pulang_sah} hr (${item.ringkasan.skor_pulang}%) | Foto: ${item.ringkasan.capaian_foto}/${item.ringkasan.target_foto} | Total: <b>${item.ringkasan.total_persen}%</b> (Rp ${Number(item.ringkasan.nominal_terima).toLocaleString("id-ID")})
               </div>
             </div>
             <button class="btn btn-blue btn-sm" onclick="cetakLaporanAdmin(window._adminRekapCache[${idx}])">Cetak PDF</button>
@@ -2692,7 +2727,7 @@
           <td style="text-align:center;">${r.pulang_sah}</td>
           <td style="text-align:center;">${r.dinas_luar}</td>
           <td style="text-align:center;">${r.izin_sakit}</td>
-          <td style="text-align:center;">${r.capaian_foto}</td>
+          <td style="text-align:center;">${r.capaian_foto}/${r.target_foto}</td>
           <td style="text-align:center;font-weight:bold;">${r.total_persen}%</td>
           <td style="text-align:right;">${Number(p.pagu || 0).toLocaleString("id-ID")}</td>
           <td style="text-align:right;font-weight:bold;">${Number(r.nominal_terima || 0).toLocaleString("id-ID")}</td>
@@ -2720,7 +2755,7 @@
             <th style="width:42px;">Plg<br/>(25%)</th>
             <th style="width:36px;">DL</th>
             <th style="width:40px;">Iz/Sk</th>
-            <th style="width:46px;">Foto<br/>(50%)</th>
+            <th style="width:52px;">Foto<br/>(50%)</th>
             <th style="width:52px;">Capaian<br/>(%)</th>
             <th style="width:82px;">Pagu (Rp)</th>
             <th style="width:88px;">Diterima (Rp)</th>
@@ -2741,7 +2776,7 @@
       <div style="font-size:8.5pt;font-style:italic;margin-top:-6px;">
         ${semuaKetLibur.length
           ? `* Keterangan Hari Libur Nasional / Cuti Bersama tercatat: ${semuaKetLibur.join(", ")}.`
-          : `* Target standar bulan berjalan: ${list[0].ringkasan.target_hari} hari kerja & ${list[0].ringkasan.target_foto} laporan foto kinerja.`}
+          : `* Target hari kerja bulan berjalan: ${list[0].ringkasan.target_hari} hari kerja (Target foto kinerja disesuaikan per jenjang jabatan).`}
       </div>
 
       <table class="p-ttd" style="margin-top:14px;">
@@ -3161,13 +3196,15 @@
           <div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
             <div style="min-width:0;">
               <div style="font-size:12px;font-weight:700;">${p.id_pamong} - ${p.nama}</div>
-              <div style="font-size:11px;color:var(--muted);">Foto: ${fotoLabel} • WA: ${waLabel} • HP/PC: ${devs.length ? devs.map(d => d.type).join(", ") : "Kosong"}</div>
+              <div style="font-size:11px;color:var(--muted);">Foto: ${fotoLabel} • WA: ${waLabel} • Perangkat: ${devs.length}/2</div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button class="btn btn-primary btn-sm" onclick="pilihFotoProfilAdmin('${p.id_pamong}')">📷 Foto</button>
+              <button class="btn btn-success btn-sm" onclick="editNoWaAdmin('${p.id_pamong}', '${p.nama.replace(/'/g, "")}', '${p.no_wa || ""}')">📱 WA</button>
             </div>
           </div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" style="padding:5px 9px;font-size:10.5px;" onclick="pilihFotoProfilAdmin('${p.id_pamong}')">📷 Foto</button>
-            <button class="btn btn-success btn-sm" style="padding:5px 9px;font-size:10.5px;" onclick="editNoWaAdmin('${p.id_pamong}', '${p.nama}', '${p.no_wa || ""}')">📱 Set WA</button>
-            <button class="btn btn-outline btn-sm" style="padding:5px 9px;font-size:10.5px;" onclick="resetPresensiHariIniAdmin('${p.id_pamong}', '${p.nama}')">Reset Presensi</button>
+          <div style="display:flex;gap:6px;width:100%;justify-content:flex-end;">
+            <button class="btn btn-outline btn-sm" onclick="resetPresensiPamongAdmin('${p.id_pamong}', '${p.nama.replace(/'/g, "")}')">🔄 Reset Presensi</button>
             <button class="btn-danger-sm" onclick="resetPerangkatAdmin('${p.id_pamong}')">Reset HP</button>
           </div>
         </div>
@@ -3175,8 +3212,8 @@
     }).join("");
   }
 
-  function pilihFotoProfilAdmin(target_id) {
-    targetIdUploadFoto = target_id;
+  function pilihFotoProfilAdmin(targetId) {
+    targetIdUploadFoto = targetId;
     const inp = document.getElementById("inputAdminFotoProfil");
     inp.value = "";
     inp.click();
@@ -3190,18 +3227,17 @@
     reader.onload = (e) => {
       const img = new Image();
       img.onload = async () => {
+        const canvas = document.createElement("canvas");
         const size = Math.min(img.width, img.height);
         const sx = (img.width - size) / 2;
         const sy = (img.height - size) / 2;
-
-        const canvas = document.createElement("canvas");
-        canvas.width = 320;
-        canvas.height = 320;
-        canvas.getContext("2d").drawImage(img, sx, sy, size, size, 0, 0, 320, 320);
-        const foto_base64 = canvas.toDataURL("image/jpeg", 0.85);
+        canvas.width = 400;
+        canvas.height = 400;
+        canvas.getContext("2d").drawImage(img, sx, sy, size, size, 0, 0, 400, 400);
+        const compressed = canvas.toDataURL("image/jpeg", 0.85);
 
         showLoader("Mengunggah foto profil...");
-        const res = await postApi({ action: "upload_foto_profil", target_id: targetIdUploadFoto, foto_base64 });
+        const res = await postApi({ action: "upload_foto_profil", target_id: targetIdUploadFoto, foto_base64: compressed });
         hideLoader();
         showToast(res.message, res.status !== "success");
         if (res.status === "success") {
@@ -3214,51 +3250,55 @@
     reader.readAsDataURL(file);
   }
 
-  async function editNoWaAdmin(target_id, nama, currentWa) {
-    const input = prompt(`Masukkan Nomor WhatsApp untuk ${nama} (contoh: 081234567890):`, currentWa || "");
-    if (input === null) return;
+  async function editNoWaAdmin(targetId, nama, waLama) {
+    const baru = prompt(`Masukkan Nomor WhatsApp untuk ${nama} (contoh: 081234567890):`, waLama);
+    if (baru === null) return;
     showLoader("Menyimpan nomor WhatsApp...");
-    const res = await postApi({ action: "update_no_wa", target_id, no_wa: input.trim() });
-    hideLoader();
-    showToast(res.message, res.status !== "success");
-    if (res.status === "success") {
-      muatPerangkatAdmin();
-      if (target_id === currentUser.id_pamong) tampilkanDashboard();
-    }
-  }
-
-  async function resetPresensiHariIniAdmin(target_id, nama) {
-    if (!confirm(`Reset presensi hari ini (${formatTanggalIndo(serverDateIso)}) milik ${nama}? Foto selfie masuk/pulang hari ini juga akan dihapus.`)) return;
-    showLoader("Mereset presensi hari ini...");
-    const res = await postApi({ action: "admin_reset_presensi", target_id, tanggal: serverDateIso });
-    hideLoader();
-    showToast(res.message, res.status !== "success");
-    if (res.status === "success" && target_id === currentUser.id_pamong) {
-      tampilkanDashboard();
-    }
-  }
-
-  async function resetPerangkatAdmin(target_id) {
-    if (!confirm(`Reset ikatan HP/PC untuk ${target_id}?`)) return;
-    showLoader("Mereset perangkat...");
-    const res = await postApi({ action: "reset_device", target_id });
+    const res = await postApi({ action: "update_no_wa", target_id: targetId, no_wa: baru.trim() });
     hideLoader();
     showToast(res.message, res.status !== "success");
     if (res.status === "success") muatPerangkatAdmin();
+  }
+
+  async function resetPresensiPamongAdmin(targetId, nama) {
+    const today = serverDateIso || new Date().toISOString().slice(0, 10);
+    const tglInput = prompt(`Masukkan tanggal presensi (YYYY-MM-DD) yang akan direset untuk ${nama}:`, today);
+    if (!tglInput) return;
+    if (!confirm(`Yakin reset presensi ${nama} pada tanggal ${formatTanggalIndo(tglInput)}?`)) return;
+
+    showLoader("Mereset data presensi...");
+    const res = await postApi({ action: "admin_reset_presensi", target_id: targetId, tanggal: tglInput.trim() });
+    hideLoader();
+    showToast(res.message, res.status !== "success");
+    if (res.status === "success" && targetId === currentUser.id_pamong) tampilkanDashboard();
+  }
+
+  async function resetPerangkatAdmin(targetId) {
+    if (!confirm("Reset kunci perangkat untuk akun " + targetId + "?")) return;
+    showLoader("Mereset perangkat...");
+    const res = await postApi({ action: "reset_device", target_id: targetId });
+    hideLoader();
+    showToast(res.message, res.status !== "success");
+    muatPerangkatAdmin();
   }
 
   async function simpanPengaturanAdmin() {
     const config = {
       JAM_MASUK_MAKS: document.getElementById("cfgJamMasuk").value,
       JAM_PULANG_MIN: document.getElementById("cfgJamPulang").value,
-      RADIUS_MAKS_METER: document.getElementById("cfgRadius").value
+      RADIUS_MAKS_METER: document.getElementById("cfgRadius").value,
+      TARGET_FOTO_LURAH: document.getElementById("cfgTargetLurah").value || "20",
+      TARGET_FOTO_CARIK: document.getElementById("cfgTargetCarik").value || "50",
+      TARGET_FOTO_KASI_KAUR: document.getElementById("cfgTargetKasiKaur").value || "40",
+      TARGET_FOTO_DUKUH: document.getElementById("cfgTargetDukuh").value || "30",
+      TARGET_FOTO_STAF: document.getElementById("cfgTargetStaf").value || "20"
     };
     showLoader("Menyimpan pengaturan...");
     try {
       const json = await postApi({ action: "save_config", config });
       showToast(json.message, json.status !== "success");
       if (json.status === "success") {
-        sysConfig.RADIUS_MAKS_METER = config.RADIUS_MAKS_METER;
+        Object.assign(sysConfig, config);
         updateStatusJarakHeader();
       }
     } catch (e) {
