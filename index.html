@@ -11,6 +11,13 @@
   <link rel="apple-touch-icon" href="./icon-epamong.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    window.__pwaInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      window.__pwaInstallPrompt = e;
+    });
+  </script>
   <style>
     :root {
       --primary: #064e3b;
@@ -1294,10 +1301,12 @@
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
+    window.__pwaInstallPrompt = e;
   });
 
   window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
+    window.__pwaInstallPrompt = null;
     const b1 = document.getElementById("pwaLoginBanner");
     const b2 = document.getElementById("btnInstallHeader");
     if (b1) b1.style.display = "none";
@@ -1306,16 +1315,24 @@
   });
 
   async function installPWA() {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
+    let promptEvent = window.__pwaInstallPrompt || deferredPrompt;
+
+    if (!promptEvent) {
+      await new Promise((r) => setTimeout(r, 800));
+      promptEvent = window.__pwaInstallPrompt || deferredPrompt;
+    }
+
+    if (promptEvent) {
+      promptEvent.prompt();
+      const { outcome } = await promptEvent.userChoice;
+      window.__pwaInstallPrompt = null;
+      deferredPrompt = null;
       if (outcome === "accepted") {
         const b1 = document.getElementById("pwaLoginBanner");
         const b2 = document.getElementById("btnInstallHeader");
         if (b1) b1.style.display = "none";
         if (b2) b2.style.display = "none";
       }
-      deferredPrompt = null;
       return;
     }
 
@@ -1769,7 +1786,6 @@
         document.getElementById("cfgRadius").value = sysConfig.RADIUS_MAKS_METER || "150";
         document.getElementById("badgeTanggal").innerText = formatTanggalIndo(serverDateIso);
 
-        // Cek apakah hari ini termasuk hari libur (Sabtu/Minggu/Nasional/Libur Tambahan Admin)
         const ymServer = serverDateIso.slice(0, 7);
         let customLiburServer = [];
         try {
