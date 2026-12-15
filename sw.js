@@ -1,4 +1,4 @@
-const CACHE_NAME = "epamong-gulurejo-v7";
+const CACHE_NAME = "epamong-gulurejo-v8";
 const ASSETS_TO_CACHE = [
   "/E-PAMONG-V4/",
   "/E-PAMONG-V4/index.html",
