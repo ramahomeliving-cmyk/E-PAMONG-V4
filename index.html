@@ -342,11 +342,12 @@
     .bg-red { background: #fee2e2; color: #991b1b; }
     .bg-gray { background: #f1f5f9; color: #475569; }
 
-    /* SUB-TABS SURAT & UNDANGAN */
-    .sub-pill-bar { display: flex; gap: 8px; margin-bottom: 12px; background: #e2e8f0; padding: 4px; border-radius: 14px; }
+    /* SUB-TABS SURAT, UNDANGAN & PEMBERITAHUAN */
+    .sub-pill-bar { display: flex; gap: 6px; margin-bottom: 12px; background: #e2e8f0; padding: 4px; border-radius: 14px; }
     .sub-pill {
-      flex: 1; padding: 9px; border-radius: 11px; border: none;
-      background: transparent; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; text-align: center; transition: 0.2s;
+      flex: 1; padding: 9px 6px; border-radius: 11px; border: none;
+      background: transparent; font-size: 11.5px; font-weight: 700; color: #475569; cursor: pointer; text-align: center; transition: 0.2s;
+      white-space: nowrap;
     }
     .sub-pill.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
     .chk-grid {
@@ -686,11 +687,12 @@
       </div>
     </section>
 
-    <!-- TAB 3: SURAT MASUK, DISPOSISI LURAH & UNDANGAN -->
+    <!-- TAB 3: SURAT MASUK, DISPOSISI LURAH, UNDANGAN & PEMBERITAHUAN LURAH -->
     <section id="tabSurat" class="tab-pane">
       <div class="sub-pill-bar">
-        <button id="subBtnSurat" class="sub-pill active" onclick="switchSubSurat('paneSuratMasuk')">📨 Surat & Disposisi</button>
-        <button id="subBtnUndangan" class="sub-pill" onclick="switchSubSurat('paneUndangan')">🗓️ Undangan & RSVP</button>
+        <button id="subBtnSurat" class="sub-pill active" onclick="switchSubSurat('paneSuratMasuk')">📨 Surat</button>
+        <button id="subBtnUndangan" class="sub-pill" onclick="switchSubSurat('paneUndangan')">🗓️ Undangan</button>
+        <button id="subBtnPemberitahuan" class="sub-pill" onclick="switchSubSurat('panePemberitahuan')">📢 Pemberitahuan</button>
       </div>
 
       <!-- SUB-PANE A: SURAT MASUK & DISPOSISI -->
@@ -826,6 +828,54 @@
           </div>
         </div>
       </div>
+
+      <!-- SUB-PANE C: PEMBERITAHUAN / INSTRUKSI KHUSUS LURAH -->
+      <div id="panePemberitahuan" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Papan Pemberitahuan & Instruksi Lurah</span>
+            <button id="btnBuatPemberitahuan" class="btn btn-warning btn-sm hidden" onclick="toggleBox('formInputPemberitahuan')">+ Buat Pemberitahuan</button>
+          </div>
+
+          <!-- FORM INPUT KHUSUS LURAH -->
+          <div id="formInputPemberitahuan" class="hidden" style="background:#fffbeb;padding:13px;border-radius:14px;border:1.5px solid #fcd34d;margin-bottom:14px;">
+            <div style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:10px;">
+              📢 Terbitkan Pemberitahuan / Instruksi Lurah
+            </div>
+            <div class="form-group">
+              <label>Kategori / Sifat</label>
+              <select id="pembKategori">
+                <option value="INSTRUKSI LURAH">⚡ INSTRUKSI LURAH</option>
+                <option value="PEMBERITAHUAN UMUM">📢 PEMBERITAHUAN UMUM</option>
+                <option value="SEGERA / PENTING">🚨 SEGERA / PENTING</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Judul / Perihal Pemberitahuan</label>
+              <input type="text" id="pembJudul" placeholder="Contoh: Pemasangan Bendera Setengah Tiang / Rakor Pamong" />
+            </div>
+            <div class="form-group">
+              <label>Isi Instruksi / Keterangan Lengkap</label>
+              <textarea id="pembIsi" rows="3" placeholder="Tuliskan arahan atau pemberitahuan resmi untuk seluruh pamong & dukuh..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Lampiran Edaran / Gambar (Opsional PDF/JPG)</label>
+              <input type="file" id="pembFile" accept=".pdf,image/*" onchange="bacaFileMentah(this, 'pemberitahuan')" />
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label class="chk-item" style="font-size:11.5px;color:#78350f;">
+                <input type="checkbox" id="pembKirimJapri" />
+                <span>Kirim juga pesan japri WA pribadi ke semua pamong (selain WA Group)</span>
+              </label>
+            </div>
+            <button class="btn btn-warning" onclick="simpanPemberitahuanLurah()">📲 Terbitkan & Kirim WA Sekarang</button>
+          </div>
+
+          <div id="listPemberitahuan">
+            <p style="font-size:12px;color:var(--muted);text-align:center;">Memuat pemberitahuan Lurah...</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 4: PANTAUAN TIM REAL-TIME -->
@@ -927,7 +977,8 @@
         </div>
       </div>
 
-      <div class="card">
+      <!-- KARTU REKAP & CETAK LAPORAN (KHUSUS ADMIN & PALAPA — DISEMBUNYIKAN DI MENU LURAH) -->
+      <div id="cardRekapDanCetakAdmin" class="card">
         <div class="card-title"><span>Rekap & Cetak Laporan Pamong</span></div>
         <div class="form-group">
           <label>Pilih Bulan Rekap</label>
@@ -1313,7 +1364,11 @@
   let tipePresensiAktif = "MASUK";
   let base64Presensi = "";
   let base64Kinerja = "";
-  let fileMentahStore = { surat: "", suratExt: "pdf", undangan: "", undanganExt: "pdf" };
+  let fileMentahStore = {
+    surat: "", suratExt: "pdf",
+    undangan: "", undanganExt: "pdf",
+    pemberitahuan: "", pemberitahuanExt: "jpg"
+  };
   let hashFotoKinerjaAktif = "";
   let activeCameraStream = null;
   let isLiveCameraReady = false;
@@ -1329,7 +1384,6 @@
     }
   }
 
-  // Registrasi PWA Service Worker
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -1779,6 +1833,13 @@
       document.getElementById("btnBuatUndangan").classList.add("hidden");
     }
 
+    // TOMBOL BUAT PEMBERITAHUAN KHUSUS LURAH
+    if (r === "LURAH") {
+      document.getElementById("btnBuatPemberitahuan").classList.remove("hidden");
+    } else {
+      document.getElementById("btnBuatPemberitahuan").classList.add("hidden");
+    }
+
     if (r === "ADMIN" || r === "ADMIN_ONLY" || r === "LURAH" || r === "PALAPA") {
       document.getElementById("nav-tabAdmin").classList.remove("hidden");
       if (r === "LURAH") document.getElementById("navAdminLabel").innerText = "Lurah";
@@ -2223,20 +2284,25 @@
     }
   }
 
-  // SURAT MASUK, DISPOSISI & UNDANGAN
+  // SURAT MASUK, DISPOSISI, UNDANGAN & PEMBERITAHUAN LURAH
   function switchSubSurat(paneId) {
     document.getElementById("paneSuratMasuk").classList.add("hidden");
     document.getElementById("paneUndangan").classList.add("hidden");
+    document.getElementById("panePemberitahuan").classList.add("hidden");
     document.getElementById("subBtnSurat").classList.remove("active");
     document.getElementById("subBtnUndangan").classList.remove("active");
+    document.getElementById("subBtnPemberitahuan").classList.remove("active");
 
     document.getElementById(paneId).classList.remove("hidden");
     if (paneId === "paneSuratMasuk") {
       document.getElementById("subBtnSurat").classList.add("active");
       muatSuratMasuk();
-    } else {
+    } else if (paneId === "paneUndangan") {
       document.getElementById("subBtnUndangan").classList.add("active");
       muatUndangan();
+    } else {
+      document.getElementById("subBtnPemberitahuan").classList.add("active");
+      muatPemberitahuanLurah();
     }
   }
 
@@ -2441,6 +2507,88 @@
     if (res.status === "success") muatUndangan();
   }
 
+  // PEMBERITAHUAN / INSTRUKSI KHUSUS LURAH
+  async function simpanPemberitahuanLurah() {
+    const payload = {
+      action: "buat_pemberitahuan",
+      id_pamong: currentUser.id_pamong,
+      kategori: document.getElementById("pembKategori").value,
+      judul: document.getElementById("pembJudul").value.trim(),
+      isi_instruksi: document.getElementById("pembIsi").value.trim(),
+      file_base64: fileMentahStore.pemberitahuan || null,
+      file_ext: fileMentahStore.pemberitahuanExt || "jpg",
+      kirim_japri: document.getElementById("pembKirimJapri").checked
+    };
+    if (!payload.judul || !payload.isi_instruksi) {
+      return alert("Isi judul dan keterangan pemberitahuan Lurah terlebih dahulu!");
+    }
+
+    showLoader("Menerbitkan pemberitahuan Lurah & mengirim WA...");
+    const res = await postApi(payload);
+    hideLoader();
+    showToast(res.message, res.status !== "success");
+    if (res.status === "success") {
+      document.getElementById("pembJudul").value = "";
+      document.getElementById("pembIsi").value = "";
+      document.getElementById("pembFile").value = "";
+      document.getElementById("pembKirimJapri").checked = false;
+      fileMentahStore.pemberitahuan = "";
+      toggleBox("formInputPemberitahuan");
+      muatPemberitahuanLurah();
+    }
+  }
+
+  async function muatPemberitahuanLurah() {
+    const res = await postApi({ action: "list_pemberitahuan" });
+    const box = document.getElementById("listPemberitahuan");
+    if (res.status !== "success" || !res.data.length) {
+      box.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;">Belum ada pemberitahuan atau instruksi dari Lurah.</p>';
+      return;
+    }
+
+    box.innerHTML = res.data.map(item => {
+      const dibacaList = Array.isArray(item.dibaca_oleh) ? item.dibaca_oleh : [];
+      const sudahBaca = dibacaList.includes(currentUser.id_pamong);
+      const badgeColor = item.kategori.includes("SEGERA")
+        ? "bg-red"
+        : item.kategori.includes("INSTRUKSI")
+        ? "bg-amber"
+        : "bg-blue";
+
+      return `
+        <div class="list-item" style="flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%;gap:8px;">
+            <div>
+              <span class="badge ${badgeColor}">${item.kategori}</span>
+              <span style="font-size:10.5px;color:var(--muted);margin-left:5px;">${item.tanggal_indo}</span>
+              <div style="font-size:13.5px;font-weight:800;margin-top:4px;color:#0f172a;">${item.judul}</div>
+            </div>
+            ${item.file_signed_url ? `<a href="${item.file_signed_url}" target="_blank" class="btn btn-outline btn-sm">📄 Lampiran</a>` : ""}
+          </div>
+          <div style="font-size:12.5px;color:#334155;background:#f8fafc;border:1px solid var(--border);padding:9px 11px;border-radius:11px;width:100%;white-space:pre-line;">${item.isi_instruksi}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;width:100%;font-size:11px;color:var(--muted);">
+            <span>👁️ Dibaca ${dibacaList.length} pamong</span>
+            ${sudahBaca
+              ? `<span class="badge bg-green">✅ Sudah Dibaca</span>`
+              : `<button class="btn btn-primary btn-sm" onclick="konfirmasiBacaPemberitahuan('${item.id_pemberitahuan}')">✅ Siap / Sudah Dibaca</button>`}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function konfirmasiBacaPemberitahuan(idPemberitahuan) {
+    const res = await postApi({
+      action: "konfirmasi_baca_pemberitahuan",
+      id_pemberitahuan: idPemberitahuan,
+      id_pamong: currentUser.id_pamong
+    });
+    if (res.status === "success") {
+      showToast("Konfirmasi dibaca tercatat!");
+      muatPemberitahuanLurah();
+    }
+  }
+
   // PANTAUAN TIM REAL-TIME
   async function muatPantauanTim() {
     showLoader("Memuat pantauan tim...");
@@ -2560,9 +2708,11 @@
     const r = currentUser.role;
     if (r === "LURAH") {
       document.getElementById("cardApprovalLurah").classList.remove("hidden");
+      document.getElementById("cardRekapDanCetakAdmin").classList.add("hidden");
       muatApprovalLurah();
     } else {
       document.getElementById("cardApprovalLurah").classList.add("hidden");
+      document.getElementById("cardRekapDanCetakAdmin").classList.remove("hidden");
     }
     if (r === "ADMIN" || r === "ADMIN_ONLY") {
       document.getElementById("cardLiburDanCronAdmin").classList.remove("hidden");
