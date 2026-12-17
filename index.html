@@ -1872,9 +1872,13 @@
 
     if (r === "PALAPA" || r === "ADMIN" || r === "ADMIN_ONLY") {
       document.getElementById("btnTambahSuratMasuk").classList.remove("hidden");
-      document.getElementById("btnBuatUndangan").classList.remove("hidden");
     } else {
       document.getElementById("btnTambahSuratMasuk").classList.add("hidden");
+    }
+
+    if (r === "PALAPA" || r === "ADMIN" || r === "ADMIN_ONLY" || currentUser.id_pamong === "PM20") {
+      document.getElementById("btnBuatUndangan").classList.remove("hidden");
+    } else {
       document.getElementById("btnBuatUndangan").classList.add("hidden");
     }
 
