@@ -575,6 +575,16 @@
   <main class="container">
     <!-- TAB 1: BERANDA (PRESENSI) -->
     <section id="tabBeranda" class="tab-pane active">
+    <!-- BANNER NOTIFIKASI KHUSUS LURAH -->
+      <div id="lurahNotifBanner" class="hidden" style="margin-bottom:14px;background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1px solid #fdba74;border-radius:16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 6px 18px rgba(234,88,12,0.08);">
+        <div>
+          <div style="font-size:13px;font-weight:800;color:#9a3412;">📨 Surat Masuk Menunggu Disposisi</div>
+          <div id="lurahNotifText" style="font-size:12px;color:#c2410c;margin-top:2px;">Ada surat baru yang perlu segera didisposisi.</div>
+        </div>
+        <button type="button" onclick="bukaDisposisiDariBeranda()" style="background:#ea580c;color:#fff;border:none;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">
+          Buka
+        </button>
+      </div>
       <div class="card">
         <div class="card-title">
           <span>Status Kehadiran Hari Ini</span>
@@ -1963,6 +1973,17 @@
           updateBadgePendingLurah(0);
         }
 
+        const lurahBanner = document.getElementById("lurahNotifBanner");
+        if (r === "LURAH" && (initJson.pending_surat_count || 0) > 0) {
+          document.getElementById("lurahNotifText").textContent =
+            `Ada ${initJson.pending_surat_count} surat masuk belum didisposisi.`;
+          lurahBanner.classList.remove("hidden");
+          lurahBanner.style.display = "flex";
+        } else {
+          lurahBanner.classList.add("hidden");
+          lurahBanner.style.display = "none";
+        }
+
         const me = pamongListCache.find(x => x.id_pamong === currentUser.id_pamong);
         if (me) {
           currentUser.foto_url = me.foto_url || currentUser.foto_url;
@@ -2112,7 +2133,10 @@
       console.error(e);
     }
   }
-
+  function bukaDisposisiDariBeranda() {
+    pindahTab("tabSurat");
+    switchSubSurat("paneSuratMasuk");
+  }
   function pindahTab(tabId) {
     document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
     document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
