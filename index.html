@@ -757,6 +757,9 @@
               <button type="button" onclick="toggleBox('boxDisposisiLurah')" style="border:none;background:none;font-weight:800;">✕</button>
             </div>
             <p id="dispJudulSurat" style="font-size:12px;font-weight:700;margin-bottom:8px;"></p>
+            <a id="dispBtnLihatFile" href="#" target="_blank" class="btn btn-outline btn-sm hidden" style="margin:6px 0 12px;display:inline-flex;align-items:center;gap:6px;background:#fff;border-color:#fdba74;color:#9a3412;">
+              📄 Lihat File Surat
+            </a>
             <input type="hidden" id="dispIdSurat" />
             <div class="form-group">
               <label>Instruksi Disposisi</label>
@@ -2499,7 +2502,7 @@
             </div>
           ` : ""}
           <div style="display:flex;gap:8px;width:100%;">
-            ${isLurah ? `<button class="btn btn-warning btn-sm" onclick="bukaDisposisiLurah('${s.id_surat}', '${s.nomor_agenda} - ${s.perihal.replace(/'/g, "")}')">✍️ Disposisi Lurah</button>` : ""}
+            ${isLurah ? `<button class="btn btn-warning btn-sm" onclick="bukaDisposisiLurah('${s.id_surat}', '${s.nomor_agenda} - ${s.perihal.replace(/'/g, "")}', '${s.file_signed_url || ""}')">✍️ Disposisi Lurah</button>` : ""}
             ${myDisp ? `<button class="btn btn-success btn-sm" onclick="laporTindakLanjut('${s.id_surat}')">✅ Lapor Tindak Lanjut</button>` : ""}
           </div>
         </div>
@@ -2507,9 +2510,21 @@
     }).join("");
   }
 
-  function bukaDisposisiLurah(idSurat, judul) {
+  function bukaDisposisiLurah(idSurat, judul, fileUrl = "") {
     document.getElementById("dispIdSurat").value = idSurat;
     document.getElementById("dispJudulSurat").innerText = judul;
+
+    const btnFile = document.getElementById("dispBtnLihatFile");
+    if (fileUrl) {
+      btnFile.href = fileUrl;
+      btnFile.classList.remove("hidden");
+      btnFile.style.display = "inline-flex";
+    } else {
+      btnFile.href = "#";
+      btnFile.classList.add("hidden");
+      btnFile.style.display = "none";
+    }
+
     document.getElementById("boxDisposisiLurah").classList.remove("hidden");
     document.getElementById("boxDisposisiLurah").scrollIntoView({ behavior: "smooth" });
   }
