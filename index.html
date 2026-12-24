@@ -3034,11 +3034,12 @@
 
     const printEl = document.getElementById("printArea");
     printEl.innerHTML = `
-      <div class="p-header">
-        <h2>${cfg.NAMA_INSTANSI || "PEMERINTAH KALURAHAN GULUREJO"}</h2>
-        <p>${cfg.KAPANEWON_KAB || "Kapanewon Lendah, Kabupaten Kulon Progo"}</p>
-        <h3>DAFTAR REKAPITULASI KEHADIRAN, KINERJA & PENERIMAAN TUNJANGAN KINERJA PAMONG</h3>
-        <p>Periode Bulan: <b>${periodeLabel}</b></p>
+      <div style="text-align:center; padding-bottom:6px; margin-bottom:10px; border-bottom:3px double #000;">
+        <img src="kop-gulurejo.png" alt="Kop Pemerintah Kalurahan Gulurejo" style="width:100%; max-width:680px; height:auto; display:block; margin:0 auto;" />
+      </div>
+      <div class="p-header" style="border:none; margin-top:4px; margin-bottom:8px; padding:0;">
+        <h3 style="margin:0;">DAFTAR REKAPITULASI KEHADIRAN, KINERJA & PENERIMAAN TUNJANGAN KINERJA PAMONG</h3>
+        <p style="margin:3px 0 0;">Periode Bulan: <b>${periodeLabel}</b></p>
       </div>
 
       <table class="p-table" style="font-size:8.5pt;">
@@ -3279,13 +3280,13 @@
 
     const printEl = document.getElementById("printArea");
     printEl.innerHTML = `
-      <div class="p-header">
-        <h2>${cfg.NAMA_INSTANSI || "PEMERINTAH KALURAHAN GULUREJO"}</h2>
-        <p>${cfg.KAPANEWON_KAB || "Kapanewon Lendah, Kabupaten Kulon Progo"}</p>
-        <h3>REKAP PRESENSI DAN LAPORAN KINERJA PAMONG</h3>
-        <p>Periode Bulan: <b>${periodeLabel}</b></p>
+      <div style="text-align:center; padding-bottom:6px; margin-bottom:10px; border-bottom:3px double #000;">
+        <img src="kop-gulurejo.png" alt="Kop Pemerintah Kalurahan Gulurejo" style="width:100%; max-width:650px; height:auto; display:block; margin:0 auto;" />
       </div>
-
+      <div class="p-header" style="border:none; margin-top:4px; margin-bottom:8px; padding:0;">
+        <h3 style="margin:0;">REKAP PRESENSI DAN LAPORAN KINERJA PAMONG</h3>
+        <p style="margin:3px 0 0;">Periode Bulan: <b>${periodeLabel}</b></p>
+      </div>
       <table style="width:100%;margin-bottom:6px;font-size:9.5pt;">
         <tr><td style="width:130px;">Nama Pamong</td><td>: <b>${p.nama}</b></td></tr>
         <tr><td>Jabatan / Wilayah</td><td>: ${p.jabatan} (${p.wilayah})</td></tr>
