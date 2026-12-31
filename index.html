@@ -748,6 +748,27 @@
                <input type="file" id="smFile" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,image/*" onchange="bacaBanyakFileSurat(this)" />
                <div id="smFileListPreview" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
              </div>
+             <div style="margin-bottom:12px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleBox('boxJadwalSurat')">
+                + Jadwal / Batas Waktu (Opsional)
+              </button>
+              <div id="boxJadwalSurat" class="hidden" style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:8px;">
+                <div class="status-grid" style="margin-bottom:8px;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label>Tanggal Kegiatan / Batas</label>
+                    <input type="date" id="smTanggalJadwal" />
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label>Jam (Opsional)</label>
+                    <input type="time" id="smJamJadwal" />
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Tempat / Link (Opsional)</label>
+                  <input type="text" id="smTempatJadwal" placeholder="Contoh: Kantor Bupati / Zoom Meeting" />
+                </div>
+              </div>
+            </div>
             <button class="btn btn-success" onclick="simpanSuratMasuk()">Simpan & Kirim Notif WA Lurah</button>
           </div>
 
@@ -2474,35 +2495,54 @@
   }
 
   async function simpanSuratMasuk() {
-    const payload = {
-      action: "tambah_surat_masuk",
-      id_pamong: currentUser.id_pamong,
-      nomor_agenda: document.getElementById("smAgenda").value.trim(),
-      nomor_surat: document.getElementById("smNomor").value.trim(),
-      tanggal_surat: document.getElementById("smTanggal").value,
-      pengirim: document.getElementById("smPengirim").value.trim(),
-      perihal: document.getElementById("smPerihal").value.trim(),
-      sifat: document.getElementById("smSifat").value,
-      files: suratFilesStore
-    };
-    if (!payload.nomor_agenda || !payload.pengirim || !payload.perihal || !suratFilesStore.length) {
-      return alert("Lengkapi data surat & unggah minimal 1 file dokumen!");
-    }
-    showLoader(`Menyimpan surat (${suratFilesStore.length} berkas) & mengirim notif WA ke Lurah...`);
-    const res = await postApi(payload);
-    hideLoader();
-    if (res.status === "success") {
-      showToast(res.message);
-      suratFilesStore = [];
-      document.getElementById("smFile").value = "";
-      const previewEl = document.getElementById("smFileListPreview");
-      if (previewEl) previewEl.innerHTML = "";
-      toggleBox("formInputSurat");
-      muatSuratMasuk();
-    } else {
-      alert(res.message);
-    }
+  const tanggalJadwal = (document.getElementById("smTanggalJadwal")?.value || "").trim() || null;
+  const jamJadwal     = (document.getElementById("smJamJadwal")?.value || "").trim() || null;
+  const tempatJadwal  = (document.getElementById("smTempatJadwal")?.value || "").trim() || null;
+
+  const payload = {
+    action: "tambah_surat_masuk",
+    id_pamong: currentUser.id_pamong,
+    nomor_agenda: document.getElementById("smAgenda").value.trim(),
+    nomor_surat: document.getElementById("smNomor").value.trim(),
+    tanggal_surat: document.getElementById("smTanggal").value,
+    pengirim: document.getElementById("smPengirim").value.trim(),
+    perihal: document.getElementById("smPerihal").value.trim(),
+    sifat: document.getElementById("smSifat").value,
+    tanggal_jadwal: tanggalJadwal,
+    jam_jadwal: jamJadwal,
+    tempat_jadwal: tempatJadwal,
+    files: suratFilesStore
+  };
+
+  if (!payload.nomor_agenda || !payload.pengirim || !payload.perihal || !suratFilesStore.length) {
+    return alert("Lengkapi data surat & unggah minimal 1 file dokumen!");
   }
+
+  showLoader(`Menyimpan surat (${suratFilesStore.length} berkas) & mengirim notif WA ke Lurah...`);
+  const res = await postApi(payload);
+  hideLoader();
+
+  if (res.status === "success") {
+    showToast(res.message);
+    suratFilesStore = [];
+    document.getElementById("smFile").value = "";
+    const previewEl = document.getElementById("smFileListPreview");
+    if (previewEl) previewEl.innerHTML = "";
+
+    const tglEl = document.getElementById("smTanggalJadwal");
+    const jamEl = document.getElementById("smJamJadwal");
+    const tmpEl = document.getElementById("smTempatJadwal");
+    if (tglEl) tglEl.value = "";
+    if (jamEl) jamEl.value = "";
+    if (tmpEl) tmpEl.value = "";
+    document.getElementById("boxJadwalSurat")?.classList.add("hidden");
+
+    toggleBox("formInputSurat");
+    muatSuratMasuk();
+  } else {
+    alert(res.message);
+  }
+}
 
   async function muatSuratMasuk() {
     const res = await postApi({ action: "list_surat_masuk" });
