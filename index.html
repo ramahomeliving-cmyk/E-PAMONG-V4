@@ -3005,12 +3005,12 @@
       const json = await postApi({ action: "rekap_bulanan", bulan });
       if (json.status === "success") {
         const cfg = json.config || {};
-        const targetHari = Number(cfg.TARGET_HARI_KERJA || 20);
-        const defaultTargetFoto = Number(cfg.TARGET_FOTO_KINERJA || 30);
         const presMap = json.presensi_map || {};
         const kinMap = json.kinerja_map || {};
         window._adminHariLiburCache = json.hari_libur || [];
         adminLiburDates = (json.hari_libur || []).filter(tgl => !LIBUR_NASIONAL_ID[tgl]);
+        const targetHari = hitungHariKerjaEfektif(bulan, adminLiburDates) || Number(cfg.TARGET_HARI_KERJA || 20);
+        const defaultTargetFoto = Number(cfg.TARGET_FOTO_KINERJA || 30);
         renderChipLiburAdmin();
 
         document.getElementById("btnCetakSpjKolektif").classList.remove("hidden");
