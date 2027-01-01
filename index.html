@@ -1671,9 +1671,13 @@
     document.body.style.background = "var(--bg)";
     jalankanJam();
     ambilLokasiGPS();
-    const now = new Date();
-    const ym = now.toISOString().slice(0, 7);
-    const todayIso = now.toISOString().slice(0, 10);
+    const ym = getBulanWibSekarang();
+    const todayIso = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
     document.getElementById("filterBulanRekap").value = ym;
     document.getElementById("adminFilterBulan").value = ym;
     document.getElementById("smTanggal").value = todayIso;
@@ -1760,6 +1764,17 @@
     const idx = parseInt(bulanAngka, 10) - 1;
     return (idx >= 0 && idx < 12) ? `${namaBulan[idx]} ${tahun}` : ymStr;
   }
+
+  function getBulanWibSekarang() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit"
+  }).formatToParts(new Date());
+  const y = parts.find(p => p.type === "year")?.value || "2027";
+  const m = parts.find(p => p.type === "month")?.value || "01";
+  return `${y}-${m}`;
+}
 
   function hitungJarakClient(lat1, lon1, lat2, lon2) {
     const R = 6371e3;
@@ -2013,7 +2028,7 @@
     }
 
     try {
-      const ymNow = new Date().toISOString().slice(0, 7);
+      const ymNow = serverDateIso ? serverDateIso.slice(0, 7) : getBulanWibSekarang();
       const [initJson, rekapJson] = await Promise.all([
         postApi({ action: "init", id_pamong: currentUser.id_pamong }),
         postApi({ action: "rekap_bulanan", bulan: ymNow })
@@ -2177,15 +2192,16 @@
 
       if (rekapJson.status === "success" && r !== "ADMIN_ONLY") {
         const myRec = (rekapJson.rekap || []).find(x => x.id_pamong === currentUser.id_pamong);
-        if (myRec) {
-          const totalMsk = myRec.hadir_masuk + myRec.dinas_luar;
-          const totalPlg = myRec.hadir_pulang;
-          const targetFotoSaya = myRec.target_foto || 30;
-          document.getElementById("berandaProgressCard").classList.remove("hidden");
-          document.getElementById("berandaPersenText").innerText = `${myRec.persen_tukin}%`;
-          document.getElementById("berandaProgressFill").style.width = `${Math.min(100, myRec.persen_tukin)}%`;
-          document.getElementById("berandaSubStat").innerText = `Msk: ${totalMsk} hr • Plg: ${totalPlg} hr • Foto: ${myRec.foto_kinerja}/${targetFotoSaya}`;
-        }
+        const totalMsk = myRec ? (myRec.hadir_masuk + myRec.dinas_luar) : 0;
+        const totalPlg = myRec ? myRec.hadir_pulang : 0;
+        const fotoKin = myRec ? myRec.foto_kinerja : 0;
+        const targetFotoSaya = myRec ? (myRec.target_foto || 30) : (Number(sysConfig.TARGET_FOTO_KINERJA) || 30);
+        const persenTukin = myRec ? myRec.persen_tukin : 0;
+
+        document.getElementById("berandaProgressCard").classList.remove("hidden");
+        document.getElementById("berandaPersenText").innerText = `${persenTukin}%`;
+        document.getElementById("berandaProgressFill").style.width = `${Math.min(100, persenTukin)}%`;
+        document.getElementById("berandaSubStat").innerText = `Msk: ${totalMsk} hr • Plg: ${totalPlg} hr • Foto: ${fotoKin}/${targetFotoSaya}`;
       }
     } catch (e) {
       console.error(e);
