@@ -2897,7 +2897,7 @@
         }
 
         const cfg = json.config || {};
-        const targetHari = Number(cfg.TARGET_HARI_KERJA || 20);
+        const targetHari = hariKerjaEfektif || Number(cfg.TARGET_HARI_KERJA || 20);
         const defaultTargetFoto = Number(cfg.TARGET_FOTO_KINERJA || 30);
         const r = (json.rekap || []).find(x => x.id_pamong === idPamong) || {
           hadir_masuk: 0, hadir_pulang: 0, dinas_luar: 0, izin_sakit: 0, foto_kinerja: 0, target_foto: defaultTargetFoto, persen_tukin: 0, nominal_tukin: 0
